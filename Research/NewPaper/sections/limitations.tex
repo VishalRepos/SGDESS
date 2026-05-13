@@ -1,0 +1,13 @@
+% Section 9: Limitations
+\section{Limitations}
+\label{sec:limitations}
+
+There are a few limitations of this work that we want to be upfront about.
+
+\paragraph{Computational cost.} Our best-performing variant (V2-xxLarge, 1.5B parameters) needs an NVIDIA A100 40\,GB GPU and trains about 6$\times$ slower per epoch than V3-Base. This means our strongest results are only accessible to research groups with good GPU resources, and deploying V2-xxLarge in resource-constrained settings is not really practical. V3-Base is a reasonable alternative, but the 2.74-point F1 gap on 14RES means some applications might still need the bigger model.
+
+\paragraph{Span length constraint.} DESS inherits a maximum span size of 8 tokens from the D2E2S architecture, which means it cannot extract longer aspect or opinion phrases. Less than 3\% of gold spans in the SemEval datasets go beyond this length, so it is not a huge issue here. But on datasets with longer entity mentions --- like product reviews with multi-word technical specifications --- this constraint could become more of a problem.
+
+\paragraph{English-only evaluation.} All our experiments are on English SemEval benchmark datasets (14LAP, 14RES, 15RES, 16RES). We have not tested on other languages or domains, so we cannot say for sure whether our findings --- both the positive DeBERTa results and the negative results from the architectural improvements --- would hold up on non-English ASTE datasets or in domains other than reviews.
+
+\paragraph{Architecture-specific negative results.} Our negative results (contrastive learning, boundary refinement, cross-attention fusion) are specific to this particular architecture: DeBERTa with dual-channel GCNs and span-based classification. These findings might not apply to all ASTE frameworks. Generation-based or sequence-labeling approaches, which have different training dynamics, could respond differently to the same additions. So we would caution against reading too much into our negative findings beyond the span-based setup.

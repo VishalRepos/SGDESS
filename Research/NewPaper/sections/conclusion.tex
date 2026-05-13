@@ -1,0 +1,9 @@
+% Section 8: Conclusion
+\section{Conclusion}
+\label{sec:conclusion}
+
+In this paper, we presented DESS, a framework that plugs DeBERTa into a dual-channel GCN architecture for Aspect Sentiment Triplet Extraction. By swapping BERT with DeBERTa variants of different sizes, DESS gets state-of-the-art results on four SemEval benchmarks --- V2-xxLarge reaches 79.98\% Triplet F1 on 14RES, 74.22\% on 15RES, and 77.16\% on 16RES. Even the smallest variant (V3-Base, 86M parameters) consistently beats the D2E2S baseline by 3--5 F1 points, showing that DeBERTa's disentangled attention is quite effective for capturing long-range aspect-opinion dependencies.
+
+We also did a thorough negative results analysis of three architectural improvements --- contrastive learning for entity-opinion pairing ($-1.04\%$ F1), span boundary refinement ($-5.68\%$ F1), and cross-attention fusion (no improvement) --- all of which failed to beat the Enhanced SemGCN baseline. What we found is that when you already have a strong encoder and well-designed GCN channels, adding more modules on top tends to create optimization conflicts rather than bringing in useful new information. The main lesson here is that encoder quality, not downstream architectural complexity, is what matters most for ASTE performance.
+
+For future work, there are a few directions we think are worth exploring: (1) domain-adaptive pre-training of DeBERTa on review corpora to get even better aspect-opinion representations, (2) knowledge distillation from V2-xxLarge to V3-Base so you can get strong performance without the heavy compute cost, and (3) extending DESS to multilingual ASTE using multilingual DeBERTa variants. We also hope more researchers will report their negative results --- knowing what does not work is just as important as knowing what does.

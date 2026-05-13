@@ -79,6 +79,24 @@ def train_argparser():
         help="Number of attention heads for cross-attention fusion (default: 8)"
     )
     parser.add_argument(
+        "--use_span_graph",
+        action="store_true",
+        default=False,
+        help="Use span-level graph reasoning for inter-span interaction modeling"
+    )
+    parser.add_argument(
+        "--span_graph_layers",
+        type=int,
+        default=2,
+        help="Number of GNN layers in span-level graph (default: 2)"
+    )
+    parser.add_argument(
+        "--span_graph_top_k",
+        type=int,
+        default=10,
+        help="Maximum edges per node in span graph (default: 10)"
+    )
+    parser.add_argument(
         "--print_triplets",
         action="store_true",
         default=False,

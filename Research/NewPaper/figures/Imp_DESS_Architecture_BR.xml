@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-04-19T00:00:00.000Z" agent="Kiro" version="24.0.0" type="device">
+  <diagram name="Boundary Refinement Architecture" id="BR_Arch">
+    <mxGraphModel dx="1800" dy="1400" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1400" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ============================================================ -->
+        <!-- TITLE -->
+        <!-- ============================================================ -->
+        <mxCell id="title" value="&lt;b&gt;Boundary Refinement Module Architecture&lt;/b&gt;&lt;br&gt;&lt;i&gt;Replacing standard Max/Avg Span Pooling with Boundary-Aware Attention for improved entity span extraction&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="250" y="20" width="1100" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- INPUT: Entity Span Features -->
+        <!-- ============================================================ -->
+        <mxCell id="input_box" value="&lt;b&gt;Input: Span Features&lt;/b&gt;&lt;br&gt;[batch, num_spans, span_len, hidden_dim]&lt;br&gt;&lt;i&gt;from Fused Token Representations (TIN/CrossAttn output)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="520" y="90" width="560" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="input_mask" value="&lt;b&gt;Span Masks&lt;/b&gt;&lt;br&gt;[batch, num_spans, span_len]&lt;br&gt;&lt;i&gt;1 = valid token, 0 = padding&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="180" y="95" width="260" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow: Input to Dual Attention -->
+        <mxCell id="arrow_input_dual" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="input_box" target="dual_attn_container">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- DUAL BOUNDARY ATTENTION (Start + End) -->
+        <!-- ============================================================ -->
+        <mxCell id="dual_attn_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="210" width="920" height="280" as="geometry" />
+        </mxCell>
+        <mxCell id="dual_attn_title" value="&lt;b&gt;Dual Boundary Attention — Start &amp;amp; End Token Focus&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=13;fontColor=#7D6608;" vertex="1" parent="1">
+          <mxGeometry x="530" y="215" width="540" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- Start Attention Branch -->
+        <mxCell id="start_branch_label" value="&lt;b&gt;Start Boundary Branch&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#B85450;fontStyle=5;" vertex="1" parent="1">
+          <mxGeometry x="400" y="248" width="160" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="start_linear" value="&lt;b&gt;Start Attention&lt;/b&gt;&lt;br&gt;Linear(hidden_dim, 1)&lt;br&gt;&lt;i&gt;W&lt;sub&gt;s&lt;/sub&gt; · x + b&lt;sub&gt;s&lt;/sub&gt;&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="275" width="200" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="start_mask" value="&lt;b&gt;Mask&lt;/b&gt;&lt;br&gt;−1e9 for padding" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="390" y="355" width="130" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="start_softmax" value="&lt;b&gt;Softmax&lt;/b&gt;&lt;br&gt;over span_len" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="390" y="415" width="130" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="start_weighted" value="&lt;b&gt;Weighted Sum&lt;/b&gt;&lt;br&gt;s = Σ(α&lt;sub&gt;s&lt;/sub&gt; · x)&lt;br&gt;&lt;i&gt;[batch, num_spans, hidden_dim]&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="370" y="475" width="210" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- End Attention Branch -->
+        <mxCell id="end_branch_label" value="&lt;b&gt;End Boundary Branch&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#5B9BD5;fontStyle=5;" vertex="1" parent="1">
+          <mxGeometry x="830" y="248" width="150" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="end_linear" value="&lt;b&gt;End Attention&lt;/b&gt;&lt;br&gt;Linear(hidden_dim, 1)&lt;br&gt;&lt;i&gt;W&lt;sub&gt;e&lt;/sub&gt; · x + b&lt;sub&gt;e&lt;/sub&gt;&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#deebf7;strokeColor=#5B9BD5;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="820" y="275" width="200" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="end_mask" value="&lt;b&gt;Mask&lt;/b&gt;&lt;br&gt;−1e9 for padding" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="870" y="355" width="130" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="end_softmax" value="&lt;b&gt;Softmax&lt;/b&gt;&lt;br&gt;over span_len" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="870" y="415" width="130" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="end_weighted" value="&lt;b&gt;Weighted Sum&lt;/b&gt;&lt;br&gt;e = Σ(α&lt;sub&gt;e&lt;/sub&gt; · x)&lt;br&gt;&lt;i&gt;[batch, num_spans, hidden_dim]&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#deebf7;strokeColor=#5B9BD5;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="820" y="475" width="210" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows within Start branch -->
+        <mxCell id="a_slin_smask" style="rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#b85450;" edge="1" parent="1" source="start_linear" target="start_mask">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_smask_ssoft" style="rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#b85450;" edge="1" parent="1" source="start_mask" target="start_softmax">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_ssoft_sweighted" style="rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#b85450;" edge="1" parent="1" source="start_softmax" target="start_weighted">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows within End branch -->
+        <mxCell id="a_elin_emask" style="rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#5B9BD5;" edge="1" parent="1" source="end_linear" target="end_mask">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_emask_esoft" style="rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#5B9BD5;" edge="1" parent="1" source="end_mask" target="end_softmax">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_esoft_eweighted" style="rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#5B9BD5;" edge="1" parent="1" source="end_softmax" target="end_weighted">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Mask arrow from input_mask -->
+        <mxCell id="a_mask_start" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0;entryY=0.5;strokeColor=#999;dashed=1;" edge="1" parent="1" source="input_mask" target="start_mask">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="310" y="375" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_mask_end" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=1;exitY=1;entryX=0;entryY=0.5;strokeColor=#999;dashed=1;" edge="1" parent="1" source="input_mask" target="end_mask">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="440" y="180" />
+              <mxPoint x="1280" y="180" />
+              <mxPoint x="1280" y="375" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Parallel indicator -->
+        <mxCell id="parallel_label" value="&lt;i&gt;Parallel Computation&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#7D6608;" vertex="1" parent="1">
+          <mxGeometry x="640" y="310" width="130" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="parallel_arrow_l" value="" style="endArrow=classic;html=1;strokeColor=#d6b656;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="320" as="sourcePoint" />
+            <mxPoint x="590" y="320" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="parallel_arrow_r" value="" style="endArrow=classic;html=1;strokeColor=#d6b656;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="770" y="320" as="sourcePoint" />
+            <mxPoint x="820" y="320" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- CONCATENATION -->
+        <!-- ============================================================ -->
+        <mxCell id="concat_box" value="&lt;b&gt;Concatenation&lt;/b&gt;&lt;br&gt;[s ; e]&lt;br&gt;[batch, num_spans, hidden_dim × 2]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;arcSize=15;" vertex="1" parent="1">
+          <mxGeometry x="530" y="560" width="540" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows from weighted sums to concat -->
+        <mxCell id="a_start_concat" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.25;entryY=0;strokeWidth=2;strokeColor=#b85450;" edge="1" parent="1" source="start_weighted" target="concat_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_end_concat" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.75;entryY=0;strokeWidth=2;strokeColor=#5B9BD5;" edge="1" parent="1" source="end_weighted" target="concat_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="start_label_arrow" value="&lt;b&gt;s&lt;/b&gt; (start repr)" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#b85450;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="440" y="535" width="100" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="end_label_arrow" value="&lt;b&gt;e&lt;/b&gt; (end repr)" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#5B9BD5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="535" width="90" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- FUSION LINEAR LAYER -->
+        <!-- ============================================================ -->
+        <mxCell id="fusion_linear" value="&lt;b&gt;Fusion Layer&lt;/b&gt;&lt;br&gt;Linear(hidden_dim × 2, hidden_dim)&lt;br&gt;&lt;i&gt;Projects concatenated boundary representations back to hidden_dim&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;fontSize=11;arcSize=15;" vertex="1" parent="1">
+          <mxGeometry x="500" y="650" width="600" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a_concat_fusion" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="concat_box" target="fusion_linear">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- DROPOUT -->
+        <!-- ============================================================ -->
+        <mxCell id="dropout_box" value="&lt;b&gt;Dropout&lt;/b&gt;&lt;br&gt;p = 0.1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="700" y="745" width="200" height="45" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a_fusion_drop" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="fusion_linear" target="dropout_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- RESIDUAL CONNECTION -->
+        <!-- ============================================================ -->
+        <mxCell id="residual_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="440" y="825" width="720" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="residual_title" value="&lt;b&gt;Residual Connection&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=13;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="680" y="830" width="240" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="mean_pool" value="&lt;b&gt;Mean Pooling&lt;/b&gt;&lt;br&gt;residual = mean(span_features, dim=2)&lt;br&gt;&lt;i&gt;[batch, num_spans, hidden_dim]&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="480" y="865" width="280" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="add_residual" value="&lt;b&gt;⊕&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#C6EFCE;strokeColor=#006100;fontSize=22;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="830" y="870" width="55" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="add_label" value="&lt;i&gt;Element-wise Addition&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#006100;" vertex="1" parent="1">
+          <mxGeometry x="910" y="885" width="140" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows for residual -->
+        <mxCell id="a_drop_add" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="dropout_box" target="add_residual">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_mean_add" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeWidth=2;strokeColor=#E65100;" edge="1" parent="1" source="mean_pool" target="add_residual">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Residual skip connection from input -->
+        <mxCell id="a_input_residual" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=1;exitY=0.5;entryX=0.5;entryY=0;strokeWidth=1;strokeColor=#E65100;dashed=1;" edge="1" parent="1" source="input_box" target="mean_pool">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1300" y="125" />
+              <mxPoint x="1300" y="810" />
+              <mxPoint x="620" y="810" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="skip_label" value="&lt;i&gt;Skip Connection&lt;br&gt;(original span features)&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="450" width="140" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- OUTPUT -->
+        <!-- ============================================================ -->
+        <mxCell id="output_box" value="&lt;b&gt;Output: Refined Span Representations&lt;/b&gt;&lt;br&gt;[batch, num_spans, hidden_dim]&lt;br&gt;&lt;i&gt;→ Entity Classifier (with CLS context + size embedding)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="530" y="995" width="540" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="a_res_out" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="add_residual" target="output_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- COMPARISON PANEL: Original vs Boundary Refinement -->
+        <!-- ============================================================ -->
+        <mxCell id="compare_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#FF8F00;strokeWidth=2;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="30" y="210" width="280" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="compare_title" value="&lt;b&gt;Original Pooling vs Boundary Refinement&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#E65100;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="218" width="260" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- Original Span Pooling -->
+        <mxCell id="orig_title" value="&lt;b&gt;Original Span Pooling&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#666;fontStyle=5;" vertex="1" parent="1">
+          <mxGeometry x="50" y="250" width="160" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="orig_1" value="• Max pooling over all&lt;br&gt;  span token embeddings" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#888;" vertex="1" parent="1">
+          <mxGeometry x="50" y="275" width="160" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="orig_2" value="• Or average pooling&lt;br&gt;  (configurable)" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#888;" vertex="1" parent="1">
+          <mxGeometry x="50" y="310" width="140" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="orig_3" value="• Treats all tokens in&lt;br&gt;  span equally" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#888;" vertex="1" parent="1">
+          <mxGeometry x="50" y="345" width="140" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="orig_4" value="• No boundary awareness&lt;br&gt;  — loses span edge info" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#888;" vertex="1" parent="1">
+          <mxGeometry x="50" y="380" width="170" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="orig_5" value="• Single representation&lt;br&gt;  per span" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#888;" vertex="1" parent="1">
+          <mxGeometry x="50" y="415" width="150" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- Separator -->
+        <mxCell id="sep_line" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=10;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;strokeColor=#FF8F00;" vertex="1" parent="1">
+          <mxGeometry x="50" y="460" width="240" height="10" as="geometry" />
+        </mxCell>
+
+        <!-- Boundary Refinement -->
+        <mxCell id="br_title" value="&lt;b&gt;Boundary Refinement ✦&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#2E7D32;fontStyle=5;" vertex="1" parent="1">
+          <mxGeometry x="50" y="478" width="170" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="br_1" value="&lt;font color=&quot;#b85450&quot;&gt;✦&lt;/font&gt; &lt;b&gt;Start Attention&lt;/b&gt;&lt;br&gt;  Learns to focus on span&lt;br&gt;  beginning tokens" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;" vertex="1" parent="1">
+          <mxGeometry x="50" y="505" width="170" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="br_2" value="&lt;font color=&quot;#5B9BD5&quot;&gt;✦&lt;/font&gt; &lt;b&gt;End Attention&lt;/b&gt;&lt;br&gt;  Learns to focus on span&lt;br&gt;  ending tokens" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;" vertex="1" parent="1">
+          <mxGeometry x="50" y="555" width="170" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="br_3" value="&lt;font color=&quot;#996185&quot;&gt;✦&lt;/font&gt; &lt;b&gt;Fusion + Residual&lt;/b&gt;&lt;br&gt;  Concatenate [s;e], project&lt;br&gt;  back, add mean residual" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;" vertex="1" parent="1">
+          <mxGeometry x="50" y="605" width="190" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="br_4" value="&lt;font color=&quot;#E65100&quot;&gt;✦&lt;/font&gt; &lt;b&gt;Boundary-Aware&lt;/b&gt;&lt;br&gt;  Captures where entities&lt;br&gt;  start and end precisely" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;" vertex="1" parent="1">
+          <mxGeometry x="50" y="655" width="190" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Color Legend -->
+        <mxCell id="legend_title" value="&lt;b&gt;Color Legend&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;fontStyle=5;" vertex="1" parent="1">
+          <mxGeometry x="50" y="715" width="90" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_red" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="50" y="740" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_red_t" value="Start Boundary" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="75" y="735" width="90" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_blue" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#deebf7;strokeColor=#5B9BD5;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="170" y="740" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_blue_t" value="End Boundary" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="195" y="735" width="80" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_green" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="50" y="760" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_green_t" value="Concatenation" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="75" y="755" width="85" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_pink" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="170" y="760" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_pink_t" value="Fusion" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="195" y="755" width="45" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_orange" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="50" y="780" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_orange_t" value="Residual" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="75" y="775" width="55" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_ioblue" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="170" y="780" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_ioblue_t" value="Input / Output" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="195" y="775" width="80" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- MATHEMATICAL FORMULATION PANEL (Right Side) -->
+        <!-- ============================================================ -->
+        <mxCell id="math_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;strokeWidth=2;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="1290" y="210" width="280" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="math_title" value="&lt;b&gt;Key Equations&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontColor=#4A148C;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="218" width="120" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- Start Attention -->
+        <mxCell id="eq_start_title" value="&lt;b&gt;1. Start Boundary Attention&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="250" width="180" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="eq_start" value="s&lt;sub&gt;i&lt;/sub&gt; = W&lt;sub&gt;s&lt;/sub&gt; · x&lt;sub&gt;i&lt;/sub&gt; + b&lt;sub&gt;s&lt;/sub&gt;&lt;br&gt;&lt;br&gt;α&lt;sub&gt;s,i&lt;/sub&gt; = softmax(mask(s&lt;sub&gt;i&lt;/sub&gt;))&lt;br&gt;&lt;br&gt;h&lt;sub&gt;start&lt;/sub&gt; = Σ&lt;sub&gt;i&lt;/sub&gt; α&lt;sub&gt;s,i&lt;/sub&gt; · x&lt;sub&gt;i&lt;/sub&gt;" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="275" width="250" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- End Attention -->
+        <mxCell id="eq_end_title" value="&lt;b&gt;2. End Boundary Attention&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="360" width="170" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="eq_end" value="e&lt;sub&gt;i&lt;/sub&gt; = W&lt;sub&gt;e&lt;/sub&gt; · x&lt;sub&gt;i&lt;/sub&gt; + b&lt;sub&gt;e&lt;/sub&gt;&lt;br&gt;&lt;br&gt;α&lt;sub&gt;e,i&lt;/sub&gt; = softmax(mask(e&lt;sub&gt;i&lt;/sub&gt;))&lt;br&gt;&lt;br&gt;h&lt;sub&gt;end&lt;/sub&gt; = Σ&lt;sub&gt;i&lt;/sub&gt; α&lt;sub&gt;e,i&lt;/sub&gt; · x&lt;sub&gt;i&lt;/sub&gt;" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="385" width="250" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- Fusion -->
+        <mxCell id="eq_fusion_title" value="&lt;b&gt;3. Boundary Fusion&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="470" width="130" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="eq_fusion" value="h&lt;sub&gt;boundary&lt;/sub&gt; = [h&lt;sub&gt;start&lt;/sub&gt; ; h&lt;sub&gt;end&lt;/sub&gt;]&lt;br&gt;&lt;br&gt;h&lt;sub&gt;fused&lt;/sub&gt; = Dropout(W&lt;sub&gt;f&lt;/sub&gt; · h&lt;sub&gt;boundary&lt;/sub&gt;)&lt;br&gt;&lt;br&gt;W&lt;sub&gt;f&lt;/sub&gt; ∈ ℝ&lt;sup&gt;d×2d&lt;/sup&gt;" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="495" width="250" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Residual -->
+        <mxCell id="eq_res_title" value="&lt;b&gt;4. Residual Connection&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="575" width="160" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="eq_res" value="h&lt;sub&gt;residual&lt;/sub&gt; = mean(X, dim=span_len)&lt;br&gt;&lt;br&gt;h&lt;sub&gt;refined&lt;/sub&gt; = h&lt;sub&gt;fused&lt;/sub&gt; + h&lt;sub&gt;residual&lt;/sub&gt;" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="600" width="250" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Motivation -->
+        <mxCell id="eq_motiv_title" value="&lt;b&gt;Motivation&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="660" width="80" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="eq_motiv" value="Entity boundaries carry&lt;br&gt;critical information for&lt;br&gt;span identification. Start&lt;br&gt;and end tokens often have&lt;br&gt;distinct syntactic roles&lt;br&gt;(e.g., determiners vs nouns).&lt;br&gt;Separate attention heads&lt;br&gt;learn to weight these&lt;br&gt;differently." style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;fontColor=#666;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="682" width="180" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- CONTEXT: Where this fits in the full DESS pipeline -->
+        <!-- ============================================================ -->
+        <mxCell id="context_box" value="&lt;b&gt;Context in Full DESS Pipeline&lt;/b&gt;&lt;br&gt;&lt;br&gt;DeBERTa → BiLSTM → SemGCN + SynGCN → TIN/CrossAttn Fusion → &lt;font color=&quot;#E65100&quot;&gt;&lt;b&gt;[Boundary Refinement]&lt;/b&gt;&lt;/font&gt; → Entity Classifier → Sentiment Classifier" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="340" y="1100" width="920" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- DATA FLOW VISUALIZATION (Bottom) -->
+        <!-- ============================================================ -->
+        <mxCell id="flow_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="340" y="1190" width="920" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_title" value="&lt;b&gt;Tensor Shape Flow Through Boundary Refinement&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontColor=#1B5E20;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="1195" width="540" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="flow_1" value="&lt;b&gt;Input&lt;/b&gt;&lt;br&gt;[B, N, L, D]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="360" y="1230" width="100" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_2" value="&lt;b&gt;Attn Scores&lt;/b&gt;&lt;br&gt;[B, N, L]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="490" y="1230" width="100" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_3" value="&lt;b&gt;Weighted&lt;/b&gt;&lt;br&gt;[B, N, D]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="620" y="1230" width="100" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_4" value="&lt;b&gt;Concat&lt;/b&gt;&lt;br&gt;[B, N, 2D]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="750" y="1230" width="100" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_5" value="&lt;b&gt;Fused&lt;/b&gt;&lt;br&gt;[B, N, D]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="880" y="1230" width="100" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_6" value="&lt;b&gt;Output&lt;/b&gt;&lt;br&gt;[B, N, D]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="1230" width="100" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Flow arrows -->
+        <mxCell id="fa_12" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#333;" edge="1" parent="1" source="flow_1" target="flow_2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fa_23" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#333;" edge="1" parent="1" source="flow_2" target="flow_3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fa_34" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#333;" edge="1" parent="1" source="flow_3" target="flow_4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fa_45" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#333;" edge="1" parent="1" source="flow_4" target="flow_5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fa_56" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#333;" edge="1" parent="1" source="flow_5" target="flow_6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Flow dimension labels -->
+        <mxCell id="flow_dim_note" value="&lt;i&gt;B = batch, N = num_spans, L = span_len, D = hidden_dim&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;fontColor=#1B5E20;" vertex="1" parent="1">
+          <mxGeometry x="560" y="1285" width="300" height="20" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

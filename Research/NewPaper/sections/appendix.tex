@@ -1,0 +1,127 @@
+% Appendix
+\section{Supplementary Material}
+\label{sec:appendix}
+
+\subsection{Full Hyperparameter Configurations}
+\label{sec:appendix_hyperparams}
+
+Table~\ref{tab:full_hyperparams} gives the complete hyperparameter settings for all experimental configurations in this paper, including the D2E2S baseline reproduction and each ablation variant.
+
+\begin{table*}[t]
+\centering
+\caption{Full hyperparameter configurations for all experiments. All configurations use the AdamW optimizer with weight decay 0.01, gradient clipping at max norm 1.0, maximum sequence length 128, and maximum span size 8. Ablation variants use V3-Base settings unless otherwise noted.}
+\label{tab:full_hyperparams}
+\small
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Configuration} & \textbf{Encoder} & \textbf{Params} & \textbf{LR} & \textbf{Batch} & \textbf{Hidden} & \textbf{Emb} & \textbf{Dropout} & \textbf{Warmup} \\
+\midrule
+D2E2S (reproduced) & BERT-base & 110M & $5 \times 10^{-5}$ & 16 & 384 & 768 & 0.5 & 0.2 \\
+\midrule
+DESS-V3-Base & DeBERTa-v3-base & 86M & $5 \times 10^{-5}$ & 16 & 384 & 768 & 0.5 & 0.2 \\
+DESS-V3-Large & DeBERTa-v3-large & 304M & $5 \times 10^{-6}$ & 12 & 512 & 1024 & 0.5 & 0.2 \\
+DESS-V2-xxLarge & DeBERTa-v2-xxlarge & 1.5B & $5 \times 10^{-6}$ & 8 & 768 & 1536 & 0.5 & 0.2 \\
+\midrule
+\quad + Contrastive & DeBERTa-v3-base & 86M & $5 \times 10^{-5}$ & 16 & 384 & 768 & 0.5 & 0.2 \\
+\quad + Boundary Ref. & DeBERTa-v3-base & 86M & $5 \times 10^{-5}$ & 16 & 384 & 768 & 0.5 & 0.2 \\
+\quad + Cross-Attn & DeBERTa-v3-base & 86M & $5 \times 10^{-5}$ & 16 & 384 & 768 & 0.5 & 0.2 \\
+\quad + Sem+Syn GCN & DeBERTa-v3-base & 86M & $5 \times 10^{-5}$ & 16 & 384 & 768 & 0.5 & 0.2 \\
+\bottomrule
+\end{tabular}
+
+\end{table*}
+
+The module-specific hyperparameters for the ablation variants are:
+\begin{itemize}
+    \item Contrastive Learning: loss weight $\lambda_{CL} = 0.1$, projection head dimension 256, temperature $\tau = 0.07$.
+    \item Boundary Refinement: 4 boundary attention heads, refinement hidden dimension 384, boundary dropout 0.1.
+    \item Cross-Attention Fusion: 8 attention heads, layer normalization, residual connections turned on.
+    \item Combined Sem+Syn GCN: Enhanced SemGCN with relative position encoding plus Enhanced SynGCN with GATv2 and GraphSAGE layers.
+\end{itemize}
+
+All experiments run for 120 epochs and we pick the checkpoint based on development set Triplet F1. GCN dropout is 0.2 for all configurations.
+
+\subsection{Dataset Statistics with Sentiment Distribution}
+\label{sec:appendix_datasets}
+
+Table~\ref{tab:sentiment_dist} breaks down the triplet counts by sentiment class for each dataset split. The class imbalance is quite obvious --- positive triplets dominate everywhere.
+
+\begin{table*}[t]
+\centering
+\caption{Dataset statistics with per-sentiment-class triplet counts. POS = positive, NEG = negative, NEU = neutral.}
+\label{tab:sentiment_dist}
+\small
+\begin{tabular}{ll|rrr|r}
+\toprule
+\textbf{Dataset} & \textbf{Split} & \textbf{POS} & \textbf{NEG} & \textbf{NEU} & \textbf{Total} \\
+\midrule
+\multirow{3}{*}{14LAP} & Train & 817 & 517 & 126 & 1,460 \\
+ & Dev & 169 & 141 & 36 & 346 \\
+ & Test & 364 & 116 & 63 & 543 \\
+\midrule
+\multirow{3}{*}{14RES} & Train & 1,692 & 480 & 166 & 2,338 \\
+ & Dev & 404 & 119 & 34 & 557 \\
+ & Test & 773 & 155 & 66 & 994 \\
+\midrule
+\multirow{3}{*}{15RES} & Train & 912 & 263 & 97 & 1,272 \\
+ & Dev & 185 & 68 & 34 & 287 \\
+ & Test & 317 & 143 & 86 & 546 \\
+\midrule
+\multirow{3}{*}{16RES} & Train & 1,015 & 329 & 45 & 1,389 \\
+ & Dev & 252 & 56 & 4 & 312 \\
+ & Test & 407 & 149 & 41 & 597 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Positive triplets make up 58--73\% of the training data across all datasets, while neutral triplets are severely underrepresented at just 3--8\%. The imbalance is worst in 16RES, where the training set has only 45 neutral triplets. This scarcity of neutral examples is why neutral-class F1 is consistently low across all models, and it is also a key factor in why the contrastive learning addition hurt performance (discussed in Section~\ref{sec:ablation}).
+
+\subsection{Example Model Outputs}
+\label{sec:appendix_examples}
+
+Here are some representative examples from DESS-V3-Base predictions on the 14RES test set, showing correct extractions, boundary errors, and sentiment misclassifications.
+
+\paragraph{Correct prediction.}
+\begin{quote}
+\textit{``The sushi is amazing and the atmosphere is very nice.''}\\
+\textbf{Gold}: (sushi, amazing, POS), (atmosphere, nice, POS)\\
+\textbf{Predicted}: (sushi, amazing, POS), (atmosphere, nice, POS) \checkmark
+\end{quote}
+
+\paragraph{Boundary error.}
+\begin{quote}
+\textit{``The grilled fish tacos were outstanding.''}\\
+\textbf{Gold}: (grilled fish tacos, outstanding, POS)\\
+\textbf{Predicted}: (fish tacos, outstanding, POS) \ding{55}\\
+\textit{The model cuts the aspect span short, missing the modifier ``grilled.''}
+\end{quote}
+
+\paragraph{Sentiment misclassification.}
+\begin{quote}
+\textit{``The food is not bad at all.''}\\
+\textbf{Gold}: (food, not bad, POS)\\
+\textbf{Predicted}: (food, not bad, NEG) \ding{55}\\
+\textit{The model picks up on ``bad'' and assigns negative sentiment, ignoring the ``not'' before it.}
+\end{quote}
+
+\paragraph{Implicit sentiment (missed).}
+\begin{quote}
+\textit{``We waited over an hour for our entrees.''}\\
+\textbf{Gold}: (entrees, waited over an hour, NEG)\\
+\textbf{Predicted}: --- (no triplet extracted) \ding{55}\\
+\textit{The negative sentiment here comes from the long wait, not from any explicit opinion word, so the model misses it entirely.}
+\end{quote}
+
+\subsection{Training Curves}
+\label{sec:appendix_curves}
+
+Figure~\ref{fig:training_curves} shows how the development set Triplet F1 changes across training epochs for the different ablation configurations on 14RES.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/training_curves.pdf}
+\caption{Development set Triplet F1 (\%) over 120 training epochs on 14RES for each ablation configuration. The Enhanced SemGCN baseline (solid blue) converges fastest and most stably. Boundary Refinement (dashed red) oscillates wildly. Contrastive Learning (dotted green) converges later with more variance. Cross-Attention (dash-dot purple) tracks the baseline closely but never pulls ahead.}
+\label{fig:training_curves}
+\end{figure}
+
+The training curves match what we discussed in Section~\ref{sec:ablation}: the Enhanced SemGCN baseline peaks around epoch 68 with very little variance, while Boundary Refinement swings up and down throughout training (consistent with its 16.36\% standard deviation). The Contrastive Learning curve takes longer to reach its best point (epoch 89), and the Cross-Attention curve basically mirrors the baseline without ever separating from it in a meaningful way.

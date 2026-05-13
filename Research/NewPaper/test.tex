@@ -1,0 +1,192 @@
+\section{Methodology}
+\label{sec:methodology}
+
+Figure~\ref{fig:architecture} gives an overview of the full DESS pipeline. In this section, we walk through each component, starting from the task definition and ending with the training objective. We also describe the three architectural improvements we tried on top of the base system, all of which ended up not helping.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/dess_architecture_improved.pdf}
+    \caption{Overview of the DESS architecture. The input sentence goes through DeBERTa encoding, then gets processed by two parallel GCN channels, Semantic and Syntactic. The TIN module fuses both representations using residual connections and BiLSTM, producing unified features for span-based entity classification and pairwise sentiment classification.}
+    \label{fig:architecture}
+\end{figure*}
+
+\subsection{Task Definition}
+
+Given an input sentence $S = \{w_1, w_2, \ldots, w_n\}$ with $n$ tokens, the goal of ASTE is to extract a set of triplets $T = \{(a_i, o_i, s_i)\}_{i=1}^{|T|}$, where each $a_i$ is a contiguous aspect span, $o_i$ is a contiguous opinion span, and $s_i \in \{\textit{positive}, \textit{negative}, \textit{neutral}\}$ is the sentiment linking them. For example, from the sentence ``The price is reasonable but the service is poor,'' the system should extract (price, reasonable, positive) and (service, poor, negative).
+
+This is a joint extraction problem. The model needs to identify entity spans, figure out which ones are aspects and which are opinions, and then determine the sentiment polarity for each valid aspect-opinion pair. We follow the span-based formulation from \citet{xu2021learning}, where candidate spans up to a maximum length $L$ are enumerated and classified.
+
+
+\subsection{DeBERTa Encoder}
+
+The first thing DESS does is encode the input sentence using DeBERTa \citep{he2021deberta}. What makes DeBERTa different from BERT is its disentangled attention mechanism. Instead of computing a single attention score between two tokens, DeBERTa maintains separate content and position vectors for each token and computes attention through three components: content-to-content, content-to-position, and position-to-content. This separation lets the model reason about what a token means and where it sits in the sentence independently, which is useful for ASTE because aspect and opinion terms are often far apart.
+
+Each variant replaces BERT in both the semantic and syntactic channels of the original D2E2S architecture. We adjust the downstream hidden dimensions accordingly so that the LSTM hidden size is always $d/2$, keeping the bidirectional output dimension consistent with the encoder.
+
+The encoded representations $\mathbf{H}$ are then passed through a self-attention layer and fed into two parallel GCN channels.
+
+\subsection{Enhanced Semantic GCN}
+\label{sec:enhanced_semgcn}
+
+The Semantic GCN builds a graph structure from the data itself, rather than relying on an external parser. It uses multi-head attention to compute a soft adjacency matrix, then applies graph convolution over that matrix.
+
+Our Enhanced Semantic GCN improves on the original DESS version in three ways: relative position encoding in the attention, global context aggregation, and multi-scale feature extraction.
+
+\paragraph{Relative position-aware attention.}
+The original SemGCN computes attention scores using only the content of each token. We add relative position encoding so the model can also consider how far apart two tokens are. Concretely, for a pair of tokens at positions $i$ and $j$, we compute:
+\begin{equation}
+    \alpha_{ij} = \frac{(\mathbf{q}_i \mathbf{k}_j^\top + \mathbf{q}_i \mathbf{r}_{i-j}^\top)}{\sqrt{d_k}}
+\end{equation}
+where $\mathbf{q}_i$ and $\mathbf{k}_j$ are the query and key vectors, $\mathbf{r}_{i-j}$ is a learned relative position embedding indexed by the distance between $i$ and $j$, and $d_k$ is the key dimension. The relative positions are clipped to $[-K, K]$ with $K = 128$. This is similar in spirit to DeBERTa's own disentangled attention, and it lets the semantic graph capture positional dependencies that the original version misses.
+
+The attention is computed with $h$ heads, and the resulting attention matrices are averaged to produce the semantic adjacency matrix $\mathbf{A}^{\text{sem}} \in \mathbb{R}^{n \times n}$. We add self-loops to the diagonal and mask out padding positions.
+
+\paragraph{Multi-scale feature extraction.}
+We stack $L$ GCN layers (we use $L = 2$) and collect the output from each layer. Instead of just using the final layer's output, we combine features from all layers using learned scale weights:
+\begin{equation}
+    \mathbf{H}^{\text{sem}} = \sum_{l=1}^{L} \beta_l \cdot \mathbf{H}^{(l)}
+\end{equation}
+where $\beta_l$ are softmax-normalized learnable parameters and $\mathbf{H}^{(l)}$ is the output of the $l$-th GCN layer. This gives the model access to both local (early layers) and more global (later layers) graph features.
+
+\paragraph{Global context aggregation.}
+After the multi-scale combination, we apply a gating mechanism that incorporates global sentence-level information. We compute a global context vector by concatenating the average-pooled and max-pooled token representations, project it down, and use a sigmoid gate to control how much global information flows into each token:
+\begin{equation}
+    \mathbf{g} = \sigma(\mathbf{W}_g [\text{AvgPool}(\mathbf{H}^{\text{sem}}); \text{MaxPool}(\mathbf{H}^{\text{sem}})])
+\end{equation}
+\begin{equation}
+    \tilde{\mathbf{H}}^{\text{sem}} = \mathbf{H}^{\text{sem}} + \mathbf{g} \odot \mathbf{H}^{\text{sem}}
+\end{equation}
+where $\sigma$ is the sigmoid function and $\odot$ is element-wise multiplication. This helps the model maintain awareness of the overall sentence meaning while processing individual tokens through the graph.
+
+Figure~\ref{fig:enhanced_gcn} illustrates the full Enhanced Semantic GCN pipeline, from relative position-aware attention through to global context aggregation.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/Enhanced_GCN.png}
+    \caption{Enhanced Semantic GCN architecture. The module builds a soft adjacency matrix through relative position-aware multi-head attention, applies two GCN layers with multi-scale feature extraction, and finishes with sigmoid-gated global context aggregation.}
+    \label{fig:enhanced_gcn}
+\end{figure}
+
+\subsection{Syntactic GCN}
+\label{sec:syntactic_gcn}
+
+The Syntactic GCN operates on the dependency parse tree of the input sentence. We use spaCy to parse each sentence and construct a binary adjacency matrix $\mathbf{A}^{\text{syn}} \in \{0, 1\}^{n \times n}$, where $\mathbf{A}^{\text{syn}}_{ij} = 1$ if there is a dependency edge between tokens $i$ and $j$.
+
+The base Syntactic GCN applies standard graph convolution over this adjacency matrix:
+\begin{equation}
+    \mathbf{H}^{(l+1)} = \text{ReLU}\left(\frac{\mathbf{A}^{\text{syn}} \mathbf{H}^{(l)} \mathbf{W}^{(l)}}{\mathbf{D}}\right)
+\end{equation}
+where $\mathbf{W}^{(l)}$ is a learnable weight matrix, $\mathbf{D}$ is the degree normalization factor, and we include self-loops. This is the same formulation as in the original D2E2S.
+
+The syntactic channel gives the model explicit access to grammatical structure, which is especially helpful when aspect and opinion terms are connected through dependency paths but are far apart in the surface word order.
+
+\subsection{TIN Feature Integration}
+\label{sec:tin}
+
+The TIN (heterogeneous feature integration) module takes the outputs from both GCN channels and fuses them into a single representation. It works in two steps.
+
+First, it applies residual connections to combine the original DeBERTa features with each GCN channel's output:
+\begin{equation}
+    \hat{\mathbf{H}}^{\text{syn}} = \text{ResBlock}(\mathbf{H} + \mathbf{H}^{\text{syn}})
+\end{equation}
+\begin{equation}
+    \hat{\mathbf{H}}^{\text{sem}} = \text{ResBlock}(\mathbf{H} + \tilde{\mathbf{H}}^{\text{sem}})
+\end{equation}
+where each ResBlock is a two-layer MLP with ReLU activation and layer normalization. This ensures that the original encoder information is preserved even after graph processing.
+
+Second, it concatenates the two residual outputs and passes them through a bidirectional LSTM followed by a fusion MLP:
+\begin{equation}
+    \mathbf{H}^{\text{fused}} = \text{MLP}(\text{BiLSTM}([\hat{\mathbf{H}}^{\text{syn}}; \hat{\mathbf{H}}^{\text{sem}}]))
+\end{equation}
+
+The BiLSTM has a hidden size of $d/2$ per direction, so its output dimension matches the encoder dimension $d$. The fusion MLP projects the concatenated BiLSTM output back to $d$ dimensions. The result $\mathbf{H}^{\text{fused}} \in \mathbb{R}^{n \times d}$ is the unified token representation that gets passed to the classifiers.
+
+\paragraph{Span-based entity classification.}
+We enumerate all candidate spans up to length $L = 8$ tokens. For each candidate span $(i, j)$, we construct a span representation by max-pooling the fused token representations within the span and concatenating a learned size embedding:
+\begin{equation}
+    \mathbf{e}_{ij} = [\text{MaxPool}(\mathbf{H}^{\text{fused}}_{i:j}); \mathbf{s}_{j-i+1}]
+\end{equation}
+where $\mathbf{s}_{j-i+1}$ is a 25-dimensional size embedding. This representation is fed through a linear classifier that predicts one of three types: aspect, opinion, or none.
+
+\paragraph{Pairwise sentiment classification.}
+For each pair of predicted entity spans (one aspect, one opinion), we construct a pair representation by concatenating their span representations with a context representation. The context is obtained by max-pooling the tokens between the two spans. A linear classifier then predicts the sentiment polarity (positive, negative, neutral, or no relation).
+
+\subsection{Contrastive Learning}
+\label{sec:contrastive}
+
+Our first attempted improvement was to add a contrastive learning objective that encourages the model to pull matched aspect-opinion pairs closer together in embedding space while pushing unmatched pairs apart.
+
+For each gold triplet in the training data, we extract the aspect span representation $\mathbf{e}_a$ and opinion span representation $\mathbf{e}_o$, project them through separate linear layers, and L2-normalize them. We then compute an InfoNCE loss:
+\begin{equation}
+    \mathcal{L}_{\text{CL}} = -\frac{1}{N} \sum_{i=1}^{N} \log \frac{\exp(\text{sim}(\mathbf{z}_a^i, \mathbf{z}_o^i) / \tau)}{\sum_{j=1}^{N} \exp(\text{sim}(\mathbf{z}_a^i, \mathbf{z}_o^j) / \tau)}
+\end{equation}
+where $\mathbf{z}_a$ and $\mathbf{z}_o$ are the projected representations, $\text{sim}(\cdot, \cdot)$ is cosine similarity, $\tau = 0.07$ is the temperature, and $N$ is the number of triplets in the batch. The loss is computed symmetrically (entity-to-opinion and opinion-to-entity) and averaged.
+
+The idea was that this would help the model learn better entity-opinion associations. In practice, it hurt performance by 1.04\% F1. Figure~\ref{fig:contrastive} shows how the contrastive module fits into the DESS pipeline.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/Contrastive_Learning.png}
+    \caption{Contrastive learning module added to the DESS base pipeline. Gold aspect and opinion span representations are projected into a shared contrastive space, and an InfoNCE loss encourages matched pairs to be close while pushing unmatched pairs apart. Result: $-1.04\%$ Triplet F1.}
+    \label{fig:contrastive}
+\end{figure}
+
+\subsection{Boundary Refinement}
+\label{sec:boundary}
+
+The second improvement we tried was a boundary-aware attention module designed to refine span representations by paying special attention to the start and end tokens of each span.
+
+Given the token-level features within a candidate span, the module computes separate attention distributions for the start and end positions:
+\begin{equation}
+    \alpha^{\text{start}}_k = \text{softmax}(\mathbf{W}_s \mathbf{h}_k), \quad \alpha^{\text{end}}_k = \text{softmax}(\mathbf{W}_e \mathbf{h}_k)
+\end{equation}
+where $\mathbf{W}_s$ and $\mathbf{W}_e$ are learned projection vectors. The start and end representations are computed as weighted sums over the span tokens, concatenated, and projected through a fusion layer:
+\begin{equation}
+    \mathbf{r}^{\text{refined}} = \mathbf{W}_f [\sum_k \alpha^{\text{start}}_k \mathbf{h}_k; \sum_k \alpha^{\text{end}}_k \mathbf{h}_k] + \bar{\mathbf{h}}
+\end{equation}
+where $\bar{\mathbf{h}}$ is the mean-pooled span representation used as a residual connection.
+
+The motivation was that explicit boundary modeling would help with multi-word span extraction. Instead, it caused severe training instability and dropped F1 by 5.68\%. Figure~\ref{fig:boundary} shows the boundary refinement module and where it sits in the pipeline.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/Boundary_Refinement.png}
+    \caption{Boundary refinement module. Separate start and end attention distributions are computed over span tokens, fused through a linear layer with a residual connection, and used in place of the original MaxPool span representation. Result: $-5.68\%$ Triplet F1.}
+    \label{fig:boundary}
+\end{figure}
+
+\subsection{Cross-Attention Fusion}
+\label{sec:crossattn}
+
+The third improvement replaced the TIN concatenation module with a multi-head cross-attention mechanism. The idea was to let the semantic and syntactic channels dynamically attend to each other rather than just being concatenated.
+
+The module applies bidirectional cross-attention: semantic features query syntactic features, and syntactic features query semantic features:
+\begin{equation}
+    \hat{\mathbf{H}}^{\text{sem}} = \mathbf{H}^{\text{sem}} + \text{MHA}(\mathbf{H}^{\text{sem}}, \mathbf{H}^{\text{syn}}, \mathbf{H}^{\text{syn}})
+\end{equation}
+\begin{equation}
+    \hat{\mathbf{H}}^{\text{syn}} = \mathbf{H}^{\text{syn}} + \text{MHA}(\mathbf{H}^{\text{syn}}, \mathbf{H}^{\text{sem}}, \mathbf{H}^{\text{sem}})
+\end{equation}
+where MHA denotes multi-head attention with 8 heads, and we include residual connections and layer normalization. The two attended outputs are concatenated and passed through a fusion MLP to produce the final representation.
+
+This was the least harmful of the three changes, but it still did not improve over the simpler TIN fusion. Figure~\ref{fig:crossattn} shows the cross-attention fusion module compared to the original TIN.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/Cross_Attention_Fusion.png}
+    \caption{Cross-attention fusion module replacing TIN. Bidirectional multi-head cross-attention (8 heads) lets semantic features query syntactic features and vice versa, with residual connections and layer normalization. The attended outputs are concatenated and passed through a fusion MLP. Result: $-0.13\%$ Triplet F1.}
+    \label{fig:crossattn}
+\end{figure}
+
+\subsection{Training Objective}
+
+The overall training loss combines three components:
+\begin{equation}
+    \mathcal{L} = \mathcal{L}_{\text{entity}} + \mathcal{L}_{\text{sentiment}} + \lambda_b \mathcal{L}_{\text{batch}}
+\end{equation}
+
+The entity loss $\mathcal{L}_{\text{entity}}$ is a cross-entropy loss over the span type predictions (aspect, opinion, none). The sentiment loss $\mathcal{L}_{\text{sentiment}}$ is a binary cross-entropy loss over the pairwise sentiment predictions. The batch loss $\mathcal{L}_{\text{batch}}$ is a regularization term weighted by $\lambda_b$ (set to 10 by default).
+
+During training, we use negative sampling to handle the large number of candidate spans and pairs. For each positive entity span, we sample a fixed number of negative spans, and similarly for sentiment pairs. The model is trained with AdamW \citep{loshchilov2019decoupled} with gradient clipping at max norm 1.0.
+
+When contrastive learning is enabled, the loss becomes $\mathcal{L} + \lambda_{\text{CL}} \mathcal{L}_{\text{CL}}$ with $\lambda_{\text{CL}} = 0.1$.

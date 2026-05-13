@@ -1,0 +1,368 @@
+\begin{thebibliography}{51}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+
+\bibitem[Bouthillier et~al.(2021)Bouthillier, Laurent, and
+  Vincent]{bouthillier2021accounting}
+Bouthillier, X., Laurent, C., and Vincent, P. (2021).
+\newblock Accounting for variance in machine learning benchmarks.
+\newblock {\em Proceedings of Machine Learning and Systems}, 3:747--769.
+
+\bibitem[Chen et~al.(2022{\natexlab{a}})Chen, Zhai, Feng, Li, and
+  Wang]{chen2022enhanced}
+Chen, H., Zhai, Z., Feng, F., Li, R., and Wang, X. (2022{\natexlab{a}}).
+\newblock Enhanced multi-channel graph convolutional network for aspect
+  sentiment triplet extraction.
+\newblock In {\em Proceedings of the 60th Annual Meeting of the Association for
+  Computational Linguistics (Volume 1: Long Papers)}, pages 2974--2985.
+
+\bibitem[Chen et~al.(2022{\natexlab{b}})Chen, Keming, Sun, and
+  Zhang]{chen2022span}
+Chen, Y., Keming, C., Sun, X., and Zhang, Z. (2022{\natexlab{b}}).
+\newblock A span-level bidirectional network for aspect sentiment triplet
+  extraction.
+\newblock In {\em Proceedings of the 2022 Conference on Empirical Methods in
+  Natural Language Processing}, pages 4300--4309.
+
+\bibitem[Crane(2018)]{crane2018questionable}
+Crane, M. (2018).
+\newblock Questionable answers in question answering research: Reproducibility
+  and variability of published results.
+\newblock {\em Transactions of the Association for Computational Linguistics},
+  6:241--252.
+
+\bibitem[Devlin et~al.(2019)Devlin, Chang, Lee, and Toutanova]{devlin2019bert}
+Devlin, J., Chang, M.-W., Lee, K., and Toutanova, K. (2019).
+\newblock {BERT}: Pre-training of deep bidirectional transformers for language
+  understanding.
+\newblock In {\em Proceedings of the 2019 Conference of the North American
+  Chapter of the Association for Computational Linguistics: Human Language
+  Technologies, Volume 1 (Long and Short Papers)}, pages 4171--4186.
+
+\bibitem[Dodge et~al.(2019)Dodge, Gururangan, Card, Schwartz, and
+  Smith]{dodge2019show}
+Dodge, J., Gururangan, S., Card, D., Schwartz, R., and Smith, N.~A. (2019).
+\newblock Show your work: Improved reporting of experimental results.
+\newblock {\em Proceedings of the 2019 Conference on Empirical Methods in
+  Natural Language Processing and the 9th International Joint Conference on
+  Natural Language Processing (EMNLP-IJCNLP)}, pages 2185--2194.
+
+\bibitem[Feng et~al.(2023)Feng, Zeng, He, Xu, Deng, Chen, Huang, and
+  Du]{feng2023improving}
+Feng, L., Zeng, B., He, L., Xu, M., Deng, H., Chen, P., Huang, Z., and Du, W.
+  (2023).
+\newblock Improving span-based aspect sentiment triplet extraction with
+  abundant syntax knowledge.
+\newblock {\em Neural Processing Letters}, 55(5):5833--5854.
+
+\bibitem[He et~al.(2023)He, Gao, and Chen]{he2023debertav3}
+He, P., Gao, J., and Chen, W. (2023).
+\newblock {DeBERTaV3}: Improving {DeBERTa} using {ELECTRA}-style pre-training
+  with gradient-disentangled embedding sharing.
+\newblock In {\em The Eleventh International Conference on Learning
+  Representations}.
+
+\bibitem[He et~al.(2021)He, Liu, Gao, and Chen]{he2021deberta}
+He, P., Liu, X., Gao, J., and Chen, W. (2021).
+\newblock {DeBERTa}: Decoding-enhanced {BERT} with disentangled attention.
+\newblock In {\em International Conference on Learning Representations (ICLR)}.
+\newblock \url{https://arxiv.org/abs/2006.03654}.
+
+\bibitem[Jiang et~al.(2023)Jiang, Liang, Liu, Dong, and
+  Li]{jiang2023semantically}
+Jiang, B., Liang, S., Liu, P., Dong, K., and Li, H. (2023).
+\newblock A semantically enhanced dual encoder for aspect sentiment triplet
+  extraction.
+\newblock {\em Neurocomputing}, 562:126917.
+
+\bibitem[Li et~al.(2021{\natexlab{a}})Li, Chen, Feng, Ma, Wang, and
+  Hovy]{li2021dual}
+Li, R., Chen, H., Feng, F., Ma, Z., Wang, X., and Hovy, E.
+  (2021{\natexlab{a}}).
+\newblock Dual graph convolutional networks for aspect-based sentiment
+  analysis.
+\newblock In {\em Proceedings of the 59th Annual Meeting of the Association for
+  Computational Linguistics and the 11th International Joint Conference on
+  Natural Language Processing (Volume 1: Long Papers)}, pages 6319--6329.
+
+\bibitem[Li et~al.(2022)Li, Lin, Lin, Chang, and Zhang]{li2022span}
+Li, Y., Lin, Y., Lin, Y., Chang, L., and Zhang, H. (2022).
+\newblock A span-sharing joint extraction framework for harvesting aspect
+  sentiment triplets.
+\newblock {\em Knowledge-Based Systems}, 242:108366.
+
+\bibitem[Li et~al.(2021{\natexlab{b}})Li, Zou, Zhang, Zhang, and
+  Wei]{li2021learning}
+Li, Z., Zou, Y., Zhang, C., Zhang, Q., and Wei, Z. (2021{\natexlab{b}}).
+\newblock Learning implicit sentiment in aspect-based sentiment analysis with
+  supervised contrastive pre-training.
+\newblock In {\em Proceedings of the 2021 Conference on Empirical Methods in
+  Natural Language Processing}, pages 246--256.
+
+\bibitem[Liang et~al.(2023)Liang, Wei, Mao, Fu, Fang, and Chen]{liang2023stage}
+Liang, S., Wei, W., Mao, X.-L., Fu, Y., Fang, R., and Chen, D. (2023).
+\newblock {STAGE}: Span tagging and greedy inference scheme for aspect
+  sentiment triplet extraction.
+\newblock In {\em Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~37, pages 13174--13182.
+
+\bibitem[Liu et~al.(2022)Liu, Li, and Li]{liu2022robustly}
+Liu, S., Li, K., and Li, Z. (2022).
+\newblock A robustly optimized {BMRC} for aspect sentiment triplet extraction.
+\newblock In {\em Proceedings of the 2022 Conference of the North American
+  Chapter of the Association for Computational Linguistics: Human Language
+  Technologies}, pages 272--278.
+
+\bibitem[Liu et~al.(2019)Liu, Ott, Goyal, Du, Joshi, Chen, Levy, Lewis,
+  Zettlemoyer, and Stoyanov]{liu2019roberta}
+Liu, Y., Ott, M., Goyal, N., Du, J., Joshi, M., Chen, D., Levy, O., Lewis, M.,
+  Zettlemoyer, L., and Stoyanov, V. (2019).
+\newblock {RoBERTa}: A robustly optimized {BERT} pretraining approach.
+\newblock {\em arXiv preprint arXiv:1907.11692}.
+
+\bibitem[Loshchilov and Hutter(2019)]{loshchilov2019decoupled}
+Loshchilov, I. and Hutter, F. (2019).
+\newblock Decoupled weight decay regularization.
+\newblock In {\em International Conference on Learning Representations (ICLR)}.
+\newblock Introduces AdamW optimizer.
+
+\bibitem[Mao et~al.(2022)Mao, Shen, Yang, Zhu, and Cai]{mao2022seq2path}
+Mao, Y., Shen, Y., Yang, J., Zhu, X., and Cai, L. (2022).
+\newblock Seq2path: Generating sentiment tuples as paths of a tree.
+\newblock In {\em Findings of the Association for Computational Linguistics:
+  ACL 2022}, pages 2215--2225.
+
+\bibitem[Mao et~al.(2021{\natexlab{a}})Mao, Shen, Yu, and Cai]{mao2021joint}
+Mao, Y., Shen, Y., Yu, C., and Cai, L. (2021{\natexlab{a}}).
+\newblock A joint training dual-{MRC} framework for aspect based sentiment
+  analysis.
+\newblock In {\em Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~35, pages 13543--13551.
+
+\bibitem[Mao et~al.(2021{\natexlab{b}})Mao, Shen, Yu, and Cai]{mao2021tags}
+Mao, Y., Shen, Y., Yu, C., and Cai, L. (2021{\natexlab{b}}).
+\newblock A joint training dual-{MRC} framework for aspect based sentiment
+  analysis.
+\newblock In {\em Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~35, pages 13543--13551.
+\newblock Includes TAGS model variant.
+
+\bibitem[Mukherjee et~al.(2023)Mukherjee, Kannen, Pandey, and
+  Goyal]{mukherjee2023contraste}
+Mukherjee, R., Kannen, N., Pandey, S.~K., and Goyal, P. (2023).
+\newblock {CONTRASTE}: Supervised contrastive pre-training with aspect-based
+  prompts for aspect sentiment triplet extraction.
+\newblock In {\em Proceedings of the 2023 Conference on Empirical Methods in
+  Natural Language Processing}.
+
+\bibitem[Mukherjee et~al.(2021)Mukherjee, Nayak, Butala, Bhattacharya, and
+  Goyal]{mukherjee2021paste}
+Mukherjee, R., Nayak, T., Butala, Y., Bhattacharya, S., and Goyal, P. (2021).
+\newblock {PASTE}: A tagging-free decoding framework using pointer networks for
+  aspect sentiment triplet extraction.
+\newblock In {\em Proceedings of the 2021 Conference on Empirical Methods in
+  Natural Language Processing}, pages 9279--9291.
+
+\bibitem[Naglik and Lango(2024)]{naglik2024aste}
+Naglik, J. and Lango, M. (2024).
+\newblock {ASTE}-transformer: A deep learning approach for aspect sentiment
+  triplet extraction.
+\newblock In {\em Findings of the 2024 Conference on Empirical Methods in
+  Natural Language Processing}.
+
+\bibitem[Nazir et~al.(2020)Nazir, Rao, Wu, and Sun]{nazir2020issues}
+Nazir, A., Rao, Y., Wu, L., and Sun, L. (2020).
+\newblock Issues and challenges of aspect-based sentiment analysis: A
+  comprehensive survey.
+\newblock {\em IEEE Transactions on Affective Computing}, 13(2):845--863.
+
+\bibitem[Peng et~al.(2020)Peng, Xu, Bing, Huang, Lu, and Si]{peng2020knowing}
+Peng, H., Xu, L., Bing, L., Huang, F., Lu, W., and Si, L. (2020).
+\newblock Knowing what, how and why: A near complete solution for aspect-based
+  sentiment analysis.
+\newblock In {\em Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~34, pages 8600--8607.
+
+\bibitem[Peng et~al.(2023)Peng, Liu, and Zhang]{peng2023ptgcn}
+Peng, Y., Liu, M., and Zhang, Y. (2023).
+\newblock Prompt-based tri-channel graph convolution neural network for
+  aspect-based sentiment analysis.
+\newblock In {\em Proceedings of the 2023 International Joint Conference on
+  Artificial Intelligence (IJCAI)}.
+
+\bibitem[Pontiki et~al.(2016)Pontiki, Galanis, Papageorgiou, Androutsopoulos,
+  Manandhar, Al-Smadi, Al-Ayyoub, Zhao, Qin, De~Clercq,
+  et~al.]{pontiki2016semeval}
+Pontiki, M., Galanis, D., Papageorgiou, H., Androutsopoulos, I., Manandhar, S.,
+  Al-Smadi, M., Al-Ayyoub, M., Zhao, Y., Qin, B., De~Clercq, O., et~al. (2016).
+\newblock {SemEval}-2016 task 5: Aspect based sentiment analysis.
+\newblock In {\em Proceedings of the 10th International Workshop on Semantic
+  Evaluation (SemEval 2016)}, pages 19--30.
+
+\bibitem[Pontiki et~al.(2015)Pontiki, Galanis, Papageorgiou, Manandhar, and
+  Androutsopoulos]{pontiki2015semeval}
+Pontiki, M., Galanis, D., Papageorgiou, H., Manandhar, S., and Androutsopoulos,
+  I. (2015).
+\newblock {SemEval}-2015 task 12: Aspect based sentiment analysis.
+\newblock In {\em Proceedings of the 9th International Workshop on Semantic
+  Evaluation (SemEval 2015)}, pages 486--495.
+
+\bibitem[Pontiki et~al.(2014)Pontiki, Galanis, Pavlopoulos, Papageorgiou,
+  Androutsopoulos, and Manandhar]{pontiki2014semeval}
+Pontiki, M., Galanis, D., Pavlopoulos, J., Papageorgiou, H., Androutsopoulos,
+  I., and Manandhar, S. (2014).
+\newblock {SemEval}-2014 task 4: Aspect based sentiment analysis.
+\newblock In {\em Proceedings of the 8th International Workshop on Semantic
+  Evaluation (SemEval 2014)}, pages 27--35.
+
+\bibitem[Rogers et~al.(2020)Rogers, Kovaleva, and Rumshisky]{rogers2020primer}
+Rogers, A., Kovaleva, O., and Rumshisky, A. (2020).
+\newblock A primer in {BERTology}: What we know about how {BERT} works.
+\newblock In {\em Transactions of the Association for Computational
+  Linguistics}, volume~8, pages 842--866.
+
+\bibitem[Sedoc et~al.(2020)Sedoc, Rogers, Rumshisky, and
+  Tafreshi]{negativeresults2020workshop}
+Sedoc, J., Rogers, A., Rumshisky, A., and Tafreshi, S. (2020).
+\newblock Proceedings of the first workshop on insights from negative results
+  in {NLP}.
+\newblock In {\em Proceedings of the First Workshop on Insights from Negative
+  Results in NLP}, Association for Computational Linguistics.
+
+\bibitem[Sellam et~al.(2022)Sellam, Yadlowsky, Wei, Saphra, D'Amour, Linzen,
+  Bastings, Turc, Eisenstein, Das, Tenney, and Pavlick]{sellam2022multiberts}
+Sellam, T., Yadlowsky, S., Wei, J., Saphra, N., D'Amour, A., Linzen, T.,
+  Bastings, J., Turc, I., Eisenstein, J., Das, D., Tenney, I., and Pavlick, E.
+  (2022).
+\newblock The {MultiBERTs}: {BERT} reproductions for robustness analysis.
+\newblock In {\em International Conference on Learning Representations (ICLR)}.
+
+\bibitem[Sun et~al.(2019)Sun, Zhang, Mensah, Mao, and Liu]{sun2019aspect}
+Sun, K., Zhang, R., Mensah, S., Mao, Y., and Liu, X. (2019).
+\newblock Aspect-level sentiment analysis via convolution over dependency tree.
+\newblock In {\em Proceedings of the 2019 Conference on Empirical Methods in
+  Natural Language Processing and the 9th International Joint Conference on
+  Natural Language Processing (EMNLP-IJCNLP)}, pages 5679--5688.
+
+\bibitem[Ulmer et~al.(2022)Ulmer, Hardmeier, and
+  Frellsen]{ulmer2022experimental}
+Ulmer, D., Hardmeier, C., and Frellsen, J. (2022).
+\newblock Experimental standards for deep learning in natural language
+  processing research.
+\newblock In {\em Findings of the Association for Computational Linguistics:
+  EMNLP 2022}, pages 2673--2692.
+
+\bibitem[Wang et~al.(2020)Wang, Shen, Yang, Quan, and Wang]{wang2020relational}
+Wang, K., Shen, W., Yang, Y., Quan, X., and Wang, R. (2020).
+\newblock Relational graph attention network for aspect-based sentiment
+  analysis.
+\newblock {\em arXiv preprint arXiv:2004.12362}.
+
+\bibitem[Wang et~al.(2021)Wang, Liu, Dai, Xu, Chang, and Sui]{wang2021explicit}
+Wang, P., Liu, T., Dai, D., Xu, R., Chang, B., and Sui, Z. (2021).
+\newblock Explicit interaction network for aspect sentiment triplet extraction.
+\newblock {\em arXiv preprint arXiv:2106.11148}.
+
+\bibitem[Wang et~al.(2017)Wang, Pan, and Dahlmeier]{wang2017multi}
+Wang, W., Pan, S.~J., and Dahlmeier, D. (2017).
+\newblock Multi-task memory networks for category-specific aspect and opinion
+  terms co-extraction.
+\newblock {\em arXiv preprint arXiv:1702.01776}.
+
+\bibitem[Wu et~al.(2020)Wu, Ying, Zhao, Fan, Dai, and Xia]{wu2020grid}
+Wu, Z., Ying, C., Zhao, F., Fan, Z., Dai, X., and Xia, R. (2020).
+\newblock Grid tagging scheme for aspect-oriented fine-grained opinion
+  extraction.
+\newblock {\em arXiv preprint arXiv:2010.04640}.
+
+\bibitem[Xu et~al.(2021)Xu, Chia, and Bing]{xu2021learning}
+Xu, L., Chia, Y.~K., and Bing, L. (2021).
+\newblock Learning span-level interactions for aspect sentiment triplet
+  extraction.
+\newblock In {\em Proceedings of the 59th Annual Meeting of the Association for
+  Computational Linguistics and the 11th International Joint Conference on
+  Natural Language Processing (Volume 1: Long Papers)}, pages 4755--4766.
+
+\bibitem[Xu et~al.(2020)Xu, Li, Lu, and Bing]{xu2020position}
+Xu, L., Li, H., Lu, W., and Bing, L. (2020).
+\newblock Position-aware tagging for aspect sentiment triplet extraction.
+\newblock In {\em Proceedings of the 2020 Conference on Empirical Methods in
+  Natural Language Processing (EMNLP)}, Association for Computational
+  Linguistics.
+
+\bibitem[Yan et~al.(2021)Yan, Dai, Ji, Qiu, and Zhang]{yan2021unified}
+Yan, H., Dai, J., Ji, T., Qiu, X., and Zhang, Z. (2021).
+\newblock A unified generative framework for aspect-based sentiment analysis.
+\newblock In {\em Proceedings of the 59th Annual Meeting of the Association for
+  Computational Linguistics and the 11th International Joint Conference on
+  Natural Language Processing (Volume 1: Long Papers)}, pages 2416--2429.
+
+\bibitem[Yu et~al.(2023)Yu, Liu, Jiang, Shi, and Ao]{yu2023making}
+Yu, G., Liu, L., Jiang, H., Shi, S., and Ao, X. (2023).
+\newblock Making better use of training corpus: Retrieval-based aspect
+  sentiment triplet extraction via label interpolation.
+\newblock In {\em Findings of the Association for Computational Linguistics:
+  ACL 2023}, pages 4914--4927.
+
+\bibitem[Yu~Bai~Jian et~al.(2021)Yu~Bai~Jian, Nayak, Majumder, and
+  Poria]{yu2021aspect}
+Yu~Bai~Jian, S., Nayak, T., Majumder, N., and Poria, S. (2021).
+\newblock Aspect sentiment triplet extraction using reinforcement learning.
+\newblock In {\em Proceedings of the 30th ACM International Conference on
+  Information \& Knowledge Management}, pages 3603--3607.
+
+\bibitem[Yuan et~al.(2023)Yuan, Wang, Yu, and Zhang]{yuan2023encoding}
+Yuan, L., Wang, J., Yu, L.-C., and Zhang, X. (2023).
+\newblock Encoding syntactic information into transformers for aspect-based
+  sentiment triplet extraction.
+\newblock {\em IEEE Transactions on Affective Computing}, 15(2):722--735.
+
+\bibitem[Zhai et~al.(2022)Zhai, Chen, Feng, Li, and Wang]{zhai2022mrc}
+Zhai, Z., Chen, H., Feng, F., Li, R., and Wang, X. (2022).
+\newblock {COM-MRC}: A context-masked machine reading comprehension framework
+  for aspect sentiment triplet extraction.
+\newblock In {\em Proceedings of the 2022 Conference on Empirical Methods in
+  Natural Language Processing}, pages 3230--3241.
+
+\bibitem[Zhang et~al.(2019)Zhang, Li, and Song]{zhang2019aspect}
+Zhang, C., Li, Q., and Song, D. (2019).
+\newblock Aspect-based sentiment classification with aspect-specific graph
+  convolutional networks.
+\newblock In {\em Proceedings of the 2019 Conference on Empirical Methods in
+  Natural Language Processing and the 9th International Joint Conference on
+  Natural Language Processing (EMNLP-IJCNLP)}, pages 4568--4578.
+
+\bibitem[Zhang et~al.(2020)Zhang, Li, Song, and Wang]{zhang2020multi}
+Zhang, C., Li, Q., Song, D., and Wang, B. (2020).
+\newblock A multi-task learning framework for opinion triplet extraction.
+\newblock In {\em Findings of the Association for Computational Linguistics:
+  EMNLP 2020}, pages 819--828.
+
+\bibitem[Zhang et~al.(2022{\natexlab{a}})Zhang, Li, Deng, Bing, and
+  Lam]{zhang2022survey}
+Zhang, W., Li, X., Deng, Y., Bing, L., and Lam, W. (2022{\natexlab{a}}).
+\newblock A survey on aspect-based sentiment analysis: Tasks, methods, and
+  challenges.
+
+\bibitem[Zhang et~al.(2022{\natexlab{b}})Zhang, Yang, Li, Liang, Chen, Dang,
+  Yang, and Xu]{zhang2022boundary}
+Zhang, Y., Yang, Y., Li, Y., Liang, B., Chen, S., Dang, Y., Yang, M., and Xu,
+  R. (2022{\natexlab{b}}).
+\newblock Boundary-driven table-filling for aspect sentiment triplet
+  extraction.
+\newblock In {\em Proceedings of the 2022 Conference on Empirical Methods in
+  Natural Language Processing}, pages 6485--6498.
+
+\bibitem[Zhao et~al.(2024)Zhao, Zhou, and Xu]{zhao2024dual}
+Zhao, X., Zhou, Y., and Xu, X. (2024).
+\newblock Dual encoder: Exploiting the potential of syntactic and semantic for
+  aspect sentiment triplet extraction.
+\newblock In {\em Proceedings of the 2024 Joint International Conference on
+  Computational Linguistics, Language Resources and Evaluation (LREC-COLING)},
+  pages 5401--5413.
+
+\bibitem[Zhu et~al.(2022)Zhu, Xu, Bao, Xu, and Kong]{zhu2022deep}
+Zhu, L., Xu, M., Bao, Y., Xu, Y., and Kong, X. (2022).
+\newblock Deep learning for aspect-based sentiment analysis: A review.
+\newblock {\em PeerJ Computer Science}, 8:e1044.
+
+\end{thebibliography}

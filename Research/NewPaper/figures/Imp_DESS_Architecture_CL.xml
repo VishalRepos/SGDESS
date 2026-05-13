@@ -1,0 +1,575 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-04-19T00:00:00.000Z" agent="Kiro" version="24.0.0" type="device">
+  <diagram name="Contrastive Learning Architecture" id="CL_Arch">
+    <mxGraphModel dx="1800" dy="1800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ============================================================ -->
+        <!-- TITLE -->
+        <!-- ============================================================ -->
+        <mxCell id="title" value="&lt;b&gt;Contrastive Learning Module Architecture&lt;/b&gt;&lt;br&gt;&lt;i&gt;InfoNCE-based contrastive loss for entity–opinion pairing in ASTE&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="300" y="20" width="1000" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- INPUTS: Entity Span Pool from Main Model -->
+        <!-- ============================================================ -->
+        <mxCell id="input_context" value="&lt;b&gt;H&lt;sub&gt;fusion&lt;/sub&gt;&lt;/b&gt;&lt;br&gt;Fused Token Representations&lt;br&gt;[batch, seq_len, hidden_dim]&lt;br&gt;&lt;i&gt;from TIN / Cross-Attention Fusion&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="560" y="90" width="480" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="input_entity_masks" value="&lt;b&gt;Entity Masks&lt;/b&gt;&lt;br&gt;Span boundaries for&lt;br&gt;candidate entities&lt;br&gt;[batch, num_entities, seq_len]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="380" y="185" width="220" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="input_gt_pairs" value="&lt;b&gt;Ground-Truth Sentiment Pairs&lt;/b&gt;&lt;br&gt;(entity_idx, opinion_idx) pairs&lt;br&gt;[batch, num_pairs, 2]&lt;br&gt;&lt;i&gt;Training only&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="185" width="220" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- ENTITY SPAN POOLING -->
+        <!-- ============================================================ -->
+        <mxCell id="span_pool_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;strokeWidth=2;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="380" y="290" width="480" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="span_pool_title" value="&lt;b&gt;Entity Span Pooling (Max Pool)&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="460" y="295" width="320" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="span_pool_op" value="&lt;b&gt;Max Pooling&lt;/b&gt;&lt;br&gt;entity_spans_pool = MaxPool(H&lt;sub&gt;fusion&lt;/sub&gt; ⊙ masks)&lt;br&gt;[batch, num_entities, hidden_dim]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="420" y="330" width="400" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows to span pooling -->
+        <mxCell id="a_ctx_pool" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.3;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#6c8ebf;" edge="1" parent="1" source="input_context" target="span_pool_op">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_masks_pool" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.2;entryY=0;strokeWidth=1;strokeColor=#9673a6;dashed=1;" edge="1" parent="1" source="input_entity_masks" target="span_pool_op">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- PAIR EXTRACTION (from Ground Truth) -->
+        <!-- ============================================================ -->
+        <mxCell id="pair_extract_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="430" width="920" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="pair_extract_title" value="&lt;b&gt;Positive Pair Extraction (Training Only)&lt;/b&gt;&lt;br&gt;&lt;i&gt;Extract entity–opinion representation pairs from ground-truth triplets&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontColor=#1B5E20;" vertex="1" parent="1">
+          <mxGeometry x="480" y="435" width="640" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="entity_select" value="&lt;b&gt;Entity Representations&lt;/b&gt;&lt;br&gt;Select spans at entity_idx&lt;br&gt;[num_triplets, hidden_dim]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="380" y="480" width="220" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="opinion_select" value="&lt;b&gt;Opinion Representations&lt;/b&gt;&lt;br&gt;Select spans at opinion_idx&lt;br&gt;[num_triplets, hidden_dim]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="480" width="220" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows to pair extraction -->
+        <mxCell id="a_pool_entity" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.3;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#9673a6;" edge="1" parent="1" source="span_pool_op" target="entity_select">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_pool_opinion" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.7;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#82b366;" edge="1" parent="1" source="span_pool_op" target="opinion_select">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_gt_entity" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0;exitY=1;entryX=1;entryY=0.3;strokeWidth=1;strokeColor=#2E7D32;dashed=1;" edge="1" parent="1" source="input_gt_pairs" target="entity_select">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="960" y="270" />
+              <mxPoint x="960" y="460" />
+              <mxPoint x="640" y="460" />
+              <mxPoint x="640" y="495" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="a_gt_opinion" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=1;strokeColor=#2E7D32;dashed=1;" edge="1" parent="1" source="input_gt_pairs" target="opinion_select">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- CONTRASTIVE PROJECTION HEADS -->
+        <!-- ============================================================ -->
+        <mxCell id="proj_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;strokeWidth=2;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="590" width="920" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="proj_title" value="&lt;b&gt;Contrastive Projection Heads&lt;/b&gt;&lt;br&gt;&lt;i&gt;Separate linear projections map entity and opinion spans into a shared contrastive embedding space&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontColor=#BF360C;" vertex="1" parent="1">
+          <mxGeometry x="440" y="595" width="720" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="entity_proj" value="&lt;b&gt;Entity Projection&lt;/b&gt;&lt;br&gt;W&lt;sub&gt;entity&lt;/sub&gt; ∈ ℝ&lt;sup&gt;d×d&lt;/sup&gt;&lt;br&gt;e&lt;sub&gt;proj&lt;/sub&gt; = W&lt;sub&gt;entity&lt;/sub&gt; · e" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="380" y="640" width="220" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="opinion_proj" value="&lt;b&gt;Opinion Projection&lt;/b&gt;&lt;br&gt;W&lt;sub&gt;opinion&lt;/sub&gt; ∈ ℝ&lt;sup&gt;d×d&lt;/sup&gt;&lt;br&gt;o&lt;sub&gt;proj&lt;/sub&gt; = W&lt;sub&gt;opinion&lt;/sub&gt; · o" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="640" width="220" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows to projections -->
+        <mxCell id="a_esel_eproj" style="rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#9673a6;" edge="1" parent="1" source="entity_select" target="entity_proj">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_osel_oproj" style="rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#82b366;" edge="1" parent="1" source="opinion_select" target="opinion_proj">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- L2 NORMALIZATION -->
+        <!-- ============================================================ -->
+        <mxCell id="norm_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;strokeWidth=2;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="760" width="920" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="norm_title" value="&lt;b&gt;L2 Normalization — Project onto Unit Hypersphere&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="490" y="765" width="620" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="entity_norm" value="&lt;b&gt;L2 Normalize&lt;/b&gt;&lt;br&gt;ê = e&lt;sub&gt;proj&lt;/sub&gt; / ‖e&lt;sub&gt;proj&lt;/sub&gt;‖&lt;sub&gt;2&lt;/sub&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="380" y="800" width="220" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="opinion_norm" value="&lt;b&gt;L2 Normalize&lt;/b&gt;&lt;br&gt;ô = o&lt;sub&gt;proj&lt;/sub&gt; / ‖o&lt;sub&gt;proj&lt;/sub&gt;‖&lt;sub&gt;2&lt;/sub&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="800" width="220" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows to normalization -->
+        <mxCell id="a_eproj_enorm" style="rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#9673a6;" edge="1" parent="1" source="entity_proj" target="entity_norm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_oproj_onorm" style="rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#82b366;" edge="1" parent="1" source="opinion_proj" target="opinion_norm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- SIMILARITY MATRIX COMPUTATION -->
+        <!-- ============================================================ -->
+        <mxCell id="sim_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="890" width="920" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="sim_title" value="&lt;b&gt;Similarity Matrix &amp;amp; Symmetric InfoNCE Loss&lt;/b&gt;&lt;br&gt;&lt;i&gt;Diagonal entries are positive pairs; off-diagonal are in-batch negatives&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=13;fontColor=#7D6608;" vertex="1" parent="1">
+          <mxGeometry x="460" y="895" width="680" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Similarity Matrix Visual -->
+        <mxCell id="sim_matrix" value="&lt;b&gt;Similarity Matrix S&lt;/b&gt;&lt;br&gt;S = (ê · ô&lt;sup&gt;T&lt;/sup&gt;) / τ&lt;br&gt;[num_triplets × num_triplets]&lt;br&gt;&lt;i&gt;τ = 0.07 (temperature)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="560" y="945" width="280" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- Matrix visualization (small grid) -->
+        <mxCell id="matrix_vis" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C6EFCE;strokeColor=#006100;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="380" y="950" width="25" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="matrix_vis_off1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="405" y="950" width="25" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="matrix_vis_off2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="430" y="950" width="25" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="matrix_vis_off3" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="380" y="975" width="25" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="matrix_vis_diag2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C6EFCE;strokeColor=#006100;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="405" y="975" width="25" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="matrix_vis_off4" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="430" y="975" width="25" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="matrix_vis_off5" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="380" y="1000" width="25" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="matrix_vis_off6" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="405" y="1000" width="25" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="matrix_vis_diag3" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#C6EFCE;strokeColor=#006100;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="430" y="1000" width="25" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="matrix_legend_pos" value="&lt;font color=&quot;#006100&quot;&gt;■&lt;/font&gt; Positive (diagonal)" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="380" y="1030" width="130" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="matrix_legend_neg" value="&lt;font color=&quot;#999&quot;&gt;■&lt;/font&gt; Negative (off-diagonal)" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="380" y="1050" width="150" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows to similarity -->
+        <mxCell id="a_enorm_sim" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.25;entryY=0;strokeWidth=2;strokeColor=#9673a6;" edge="1" parent="1" source="entity_norm" target="sim_matrix">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_onorm_sim" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.75;entryY=0;strokeWidth=2;strokeColor=#82b366;" edge="1" parent="1" source="opinion_norm" target="sim_matrix">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- SYMMETRIC InfoNCE LOSS -->
+        <!-- ============================================================ -->
+        <mxCell id="loss_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=2;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="1130" width="920" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="loss_title" value="&lt;b&gt;Symmetric InfoNCE Loss Computation&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=13;fontColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="560" y="1135" width="480" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="loss_entity_dir" value="&lt;b&gt;Entity → Opinion Direction&lt;/b&gt;&lt;br&gt;ℒ&lt;sub&gt;e→o&lt;/sub&gt; = CrossEntropy(S, labels)&lt;br&gt;&lt;i&gt;For each entity, classify its&lt;br&gt;matching opinion among all opinions&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="380" y="1170" width="260" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="loss_opinion_dir" value="&lt;b&gt;Opinion → Entity Direction&lt;/b&gt;&lt;br&gt;ℒ&lt;sub&gt;o→e&lt;/sub&gt; = CrossEntropy(S&lt;sup&gt;T&lt;/sup&gt;, labels)&lt;br&gt;&lt;i&gt;For each opinion, classify its&lt;br&gt;matching entity among all entities&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1170" width="260" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="loss_avg" value="&lt;b&gt;Average Symmetric Loss&lt;/b&gt;&lt;br&gt;ℒ&lt;sub&gt;CL&lt;/sub&gt; = (ℒ&lt;sub&gt;e→o&lt;/sub&gt; + ℒ&lt;sub&gt;o→e&lt;/sub&gt;) / 2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="660" y="1260" width="280" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows within loss -->
+        <mxCell id="a_sim_lossE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.3;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#333;" edge="1" parent="1" source="sim_matrix" target="loss_entity_dir">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_sim_lossO" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.7;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#333;" edge="1" parent="1" source="sim_matrix" target="loss_opinion_dir">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_lossE_avg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.25;entryY=0;strokeWidth=2;strokeColor=#9673a6;" edge="1" parent="1" source="loss_entity_dir" target="loss_avg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_lossO_avg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.75;entryY=0;strokeWidth=2;strokeColor=#82b366;" edge="1" parent="1" source="loss_opinion_dir" target="loss_avg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Bidirectional indicator -->
+        <mxCell id="bidir_label" value="&lt;i&gt;Symmetric&lt;br&gt;InfoNCE&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="720" y="1190" width="70" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="bidir_arrow_l" value="" style="endArrow=classic;html=1;strokeColor=#b85450;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="720" y="1210" as="sourcePoint" />
+            <mxPoint x="650" y="1210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="bidir_arrow_r" value="" style="endArrow=classic;html=1;strokeColor=#b85450;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="790" y="1210" as="sourcePoint" />
+            <mxPoint x="950" y="1210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- OUTPUT: Weighted Loss Integration -->
+        <!-- ============================================================ -->
+        <mxCell id="output_box" value="&lt;b&gt;Output: Weighted Contrastive Loss&lt;/b&gt;&lt;br&gt;ℒ&lt;sub&gt;total&lt;/sub&gt; = ℒ&lt;sub&gt;task&lt;/sub&gt; + λ · ℒ&lt;sub&gt;CL&lt;/sub&gt;&lt;br&gt;&lt;i&gt;λ = 0.1 (contrastive_weight), added to entity + sentiment classification losses&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="460" y="1350" width="680" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="a_avg_out" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="loss_avg" target="output_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- COMPARISON PANEL: Without vs With Contrastive Learning -->
+        <!-- ============================================================ -->
+        <mxCell id="compare_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#FF8F00;strokeWidth=2;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="30" y="290" width="280" height="680" as="geometry" />
+        </mxCell>
+        <mxCell id="compare_title" value="&lt;b&gt;Without vs With Contrastive Learning&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#E65100;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="298" width="260" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- Without CL -->
+        <mxCell id="orig_title" value="&lt;b&gt;Without Contrastive Learning&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#666;fontStyle=5;" vertex="1" parent="1">
+          <mxGeometry x="50" y="330" width="200" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="orig_1" value="• Entity and opinion spans&lt;br&gt;  classified independently" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#888;" vertex="1" parent="1">
+          <mxGeometry x="50" y="355" width="180" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="orig_2" value="• Pairing relies solely on&lt;br&gt;  sentiment classifier" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#888;" vertex="1" parent="1">
+          <mxGeometry x="50" y="395" width="170" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="orig_3" value="• No explicit signal to pull&lt;br&gt;  related pairs together in&lt;br&gt;  representation space" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#888;" vertex="1" parent="1">
+          <mxGeometry x="50" y="435" width="190" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="orig_4" value="• Entity–opinion alignment&lt;br&gt;  is implicit, not learned" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#888;" vertex="1" parent="1">
+          <mxGeometry x="50" y="490" width="180" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- Separator -->
+        <mxCell id="sep_line" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=10;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;strokeColor=#FF8F00;" vertex="1" parent="1">
+          <mxGeometry x="50" y="540" width="240" height="10" as="geometry" />
+        </mxCell>
+
+        <!-- With CL -->
+        <mxCell id="cl_title" value="&lt;b&gt;With Contrastive Learning ✦&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#2E7D32;fontStyle=5;" vertex="1" parent="1">
+          <mxGeometry x="50" y="558" width="190" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="cl_1" value="&lt;font color=&quot;#9673a6&quot;&gt;✦&lt;/font&gt; &lt;b&gt;Entity Projection&lt;/b&gt;&lt;br&gt;  Dedicated linear head maps&lt;br&gt;  entities to contrastive space" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;" vertex="1" parent="1">
+          <mxGeometry x="50" y="585" width="210" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="cl_2" value="&lt;font color=&quot;#82b366&quot;&gt;✦&lt;/font&gt; &lt;b&gt;Opinion Projection&lt;/b&gt;&lt;br&gt;  Separate head maps opinions&lt;br&gt;  to same contrastive space" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;" vertex="1" parent="1">
+          <mxGeometry x="50" y="635" width="210" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="cl_3" value="&lt;font color=&quot;#d6b656&quot;&gt;✦&lt;/font&gt; &lt;b&gt;InfoNCE Loss&lt;/b&gt;&lt;br&gt;  Pulls matched entity–opinion&lt;br&gt;  pairs close, pushes non-&lt;br&gt;  matching pairs apart" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;" vertex="1" parent="1">
+          <mxGeometry x="50" y="690" width="210" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="cl_4" value="&lt;font color=&quot;#b85450&quot;&gt;✦&lt;/font&gt; &lt;b&gt;Symmetric Pairing&lt;/b&gt;&lt;br&gt;  Both entity→opinion and&lt;br&gt;  opinion→entity directions&lt;br&gt;  are optimized jointly" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;" vertex="1" parent="1">
+          <mxGeometry x="50" y="755" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="cl_5" value="&lt;font color=&quot;#006100&quot;&gt;✦&lt;/font&gt; &lt;b&gt;Auxiliary Signal&lt;/b&gt;&lt;br&gt;  Weighted loss (λ=0.1) adds&lt;br&gt;  pairing supervision without&lt;br&gt;  dominating task losses" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;" vertex="1" parent="1">
+          <mxGeometry x="50" y="820" width="210" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="cl_6" value="&lt;font color=&quot;#6c8ebf&quot;&gt;✦&lt;/font&gt; &lt;b&gt;In-Batch Negatives&lt;/b&gt;&lt;br&gt;  Uses other triplets in the&lt;br&gt;  batch as natural negatives&lt;br&gt;  — no extra sampling needed" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;" vertex="1" parent="1">
+          <mxGeometry x="50" y="885" width="210" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- MATHEMATICAL FORMULATION PANEL (Right Side) -->
+        <!-- ============================================================ -->
+        <mxCell id="math_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;strokeWidth=2;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="1290" y="290" width="280" height="680" as="geometry" />
+        </mxCell>
+        <mxCell id="math_title" value="&lt;b&gt;Key Equations&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontColor=#4A148C;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="298" width="120" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- Projection -->
+        <mxCell id="eq_proj_title" value="&lt;b&gt;1. Contrastive Projections&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="330" width="170" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="eq_proj" value="e&lt;sub&gt;proj&lt;/sub&gt; = W&lt;sub&gt;entity&lt;/sub&gt; · e&lt;sub&gt;span&lt;/sub&gt;&lt;br&gt;&lt;br&gt;o&lt;sub&gt;proj&lt;/sub&gt; = W&lt;sub&gt;opinion&lt;/sub&gt; · o&lt;sub&gt;span&lt;/sub&gt;&lt;br&gt;&lt;br&gt;W&lt;sub&gt;entity&lt;/sub&gt;, W&lt;sub&gt;opinion&lt;/sub&gt; ∈ ℝ&lt;sup&gt;d×d&lt;/sup&gt;" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="355" width="250" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- Normalization -->
+        <mxCell id="eq_norm_title" value="&lt;b&gt;2. L2 Normalization&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="440" width="130" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="eq_norm" value="ê = e&lt;sub&gt;proj&lt;/sub&gt; / ‖e&lt;sub&gt;proj&lt;/sub&gt;‖&lt;sub&gt;2&lt;/sub&gt;&lt;br&gt;&lt;br&gt;ô = o&lt;sub&gt;proj&lt;/sub&gt; / ‖o&lt;sub&gt;proj&lt;/sub&gt;‖&lt;sub&gt;2&lt;/sub&gt;" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="465" width="250" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Similarity -->
+        <mxCell id="eq_sim_title" value="&lt;b&gt;3. Temperature-Scaled Similarity&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="520" width="220" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="eq_sim" value="S&lt;sub&gt;ij&lt;/sub&gt; = (ê&lt;sub&gt;i&lt;/sub&gt; · ô&lt;sub&gt;j&lt;/sub&gt;) / τ&lt;br&gt;&lt;br&gt;τ = 0.07 (temperature)" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="545" width="250" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- InfoNCE -->
+        <mxCell id="eq_nce_title" value="&lt;b&gt;4. Symmetric InfoNCE Loss&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="600" width="180" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="eq_nce" value="ℒ&lt;sub&gt;e→o&lt;/sub&gt; = -1/N Σ&lt;sub&gt;i&lt;/sub&gt; log&lt;br&gt;  exp(S&lt;sub&gt;ii&lt;/sub&gt;) / Σ&lt;sub&gt;j&lt;/sub&gt; exp(S&lt;sub&gt;ij&lt;/sub&gt;)&lt;br&gt;&lt;br&gt;ℒ&lt;sub&gt;o→e&lt;/sub&gt; = -1/N Σ&lt;sub&gt;j&lt;/sub&gt; log&lt;br&gt;  exp(S&lt;sub&gt;jj&lt;/sub&gt;) / Σ&lt;sub&gt;i&lt;/sub&gt; exp(S&lt;sub&gt;ij&lt;/sub&gt;)&lt;br&gt;&lt;br&gt;ℒ&lt;sub&gt;CL&lt;/sub&gt; = (ℒ&lt;sub&gt;e→o&lt;/sub&gt; + ℒ&lt;sub&gt;o→e&lt;/sub&gt;) / 2" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="625" width="250" height="105" as="geometry" />
+        </mxCell>
+
+        <!-- Total Loss -->
+        <mxCell id="eq_total_title" value="&lt;b&gt;5. Total Training Loss&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="740" width="150" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="eq_total" value="ℒ&lt;sub&gt;total&lt;/sub&gt; = ℒ&lt;sub&gt;entity&lt;/sub&gt; + ℒ&lt;sub&gt;senti&lt;/sub&gt;&lt;br&gt;         + ℒ&lt;sub&gt;KL&lt;/sub&gt; + λ · ℒ&lt;sub&gt;CL&lt;/sub&gt;&lt;br&gt;&lt;br&gt;λ = 0.1 (default)" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="765" width="250" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Motivation -->
+        <mxCell id="eq_motiv_title" value="&lt;b&gt;Motivation&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="835" width="80" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="eq_motiv" value="Standard ASTE models pair&lt;br&gt;entities and opinions only&lt;br&gt;through the sentiment&lt;br&gt;classifier. Contrastive&lt;br&gt;learning adds an explicit&lt;br&gt;auxiliary signal that pulls&lt;br&gt;matched pairs together and&lt;br&gt;pushes non-matching pairs&lt;br&gt;apart in embedding space,&lt;br&gt;improving pairing accuracy." style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;fontColor=#666;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="857" width="180" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- COLOR LEGEND -->
+        <!-- ============================================================ -->
+        <mxCell id="legend_title" value="&lt;b&gt;Color Legend&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;fontStyle=5;" vertex="1" parent="1">
+          <mxGeometry x="50" y="980" width="90" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_purple" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="50" y="1005" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_purple_t" value="Entity" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="75" y="1000" width="45" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_green" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="150" y="1005" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_green_t" value="Opinion" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="175" y="1000" width="50" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_yellow" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="50" y="1025" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_yellow_t" value="Similarity" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="75" y="1020" width="55" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_red" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="150" y="1025" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_red_t" value="Loss" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="175" y="1020" width="35" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_orange" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="50" y="1045" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_orange_t" value="Projection" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="75" y="1040" width="60" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_greenres" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C6EFCE;strokeColor=#006100;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="150" y="1045" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_greenres_t" value="Positive Pair" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="175" y="1040" width="75" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_ioblue" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="50" y="1065" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_ioblue_t" value="Input / Output" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="75" y="1060" width="80" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_gtgreen" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="50" y="1085" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_gtgreen_t" value="Ground Truth" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="75" y="1080" width="80" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- CONTEXT: Where this fits in the full DESS pipeline -->
+        <!-- ============================================================ -->
+        <mxCell id="context_box" value="&lt;b&gt;Context in Full DESS Pipeline&lt;/b&gt;&lt;br&gt;&lt;br&gt;DeBERTa → BiLSTM → SemGCN + SynGCN → TIN/CAF → Entity Span Classifier → &lt;font color=&quot;#7B1FA2&quot;&gt;&lt;b&gt;[Contrastive Learning]&lt;/b&gt;&lt;/font&gt; → Sentiment Classifier&lt;br&gt;&lt;i&gt;Contrastive loss is computed in parallel with classification and added as an auxiliary training signal&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="340" y="1450" width="920" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- DATA FLOW VISUALIZATION (Bottom) -->
+        <!-- ============================================================ -->
+        <mxCell id="flow_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;strokeWidth=2;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="340" y="1550" width="920" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_title" value="&lt;b&gt;Tensor Shape Flow Through Contrastive Learning Module&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontColor=#1B5E20;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="1555" width="600" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="flow_1" value="&lt;b&gt;Span Pool&lt;/b&gt;&lt;br&gt;[B, N, D]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="360" y="1590" width="90" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_2" value="&lt;b&gt;Pair Select&lt;/b&gt;&lt;br&gt;[T, D] × 2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="475" y="1590" width="90" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_3" value="&lt;b&gt;Project&lt;/b&gt;&lt;br&gt;[T, D] × 2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="590" y="1590" width="90" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_4" value="&lt;b&gt;L2 Norm&lt;/b&gt;&lt;br&gt;[T, D] × 2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="705" y="1590" width="90" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_5" value="&lt;b&gt;Similarity&lt;/b&gt;&lt;br&gt;[T, T]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="820" y="1590" width="90" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_6" value="&lt;b&gt;InfoNCE&lt;/b&gt;&lt;br&gt;ℒ&lt;sub&gt;CL&lt;/sub&gt; (scalar)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="935" y="1590" width="90" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_7" value="&lt;b&gt;Total Loss&lt;/b&gt;&lt;br&gt;ℒ&lt;sub&gt;total&lt;/sub&gt; (scalar)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="1590" width="100" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Flow arrows -->
+        <mxCell id="fa_12" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#333;" edge="1" parent="1" source="flow_1" target="flow_2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fa_23" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#333;" edge="1" parent="1" source="flow_2" target="flow_3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fa_34" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#333;" edge="1" parent="1" source="flow_3" target="flow_4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fa_45" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#333;" edge="1" parent="1" source="flow_4" target="flow_5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fa_56" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#333;" edge="1" parent="1" source="flow_5" target="flow_6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fa_67" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#333;" edge="1" parent="1" source="flow_6" target="flow_7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Flow dimension labels -->
+        <mxCell id="flow_dim_note" value="&lt;i&gt;B = batch, N = num_entities, T = num_triplets, D = hidden_dim&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;fontColor=#1B5E20;" vertex="1" parent="1">
+          <mxGeometry x="560" y="1645" width="380" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- CONCEPTUAL EMBEDDING SPACE VISUALIZATION -->
+        <!-- ============================================================ -->
+        <mxCell id="embed_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#616161;strokeWidth=2;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="30" y="1120" width="280" height="280" as="geometry" />
+        </mxCell>
+        <mxCell id="embed_title" value="&lt;b&gt;Contrastive Embedding Space&lt;/b&gt;&lt;br&gt;&lt;i&gt;(Conceptual Visualization)&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="55" y="1128" width="230" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Before CL -->
+        <mxCell id="before_label" value="&lt;b&gt;Before CL Training&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;fontColor=#666;" vertex="1" parent="1">
+          <mxGeometry x="55" y="1165" width="120" height="20" as="geometry" />
+        </mxCell>
+        <!-- Scattered dots (before) -->
+        <mxCell id="dot_e1_b" value="e₁" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=7;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="65" y="1190" width="22" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="dot_o1_b" value="o₁" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=7;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="130" y="1210" width="22" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="dot_e2_b" value="e₂" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=7;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="110" y="1185" width="22" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="dot_o2_b" value="o₂" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=7;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="70" y="1225" width="22" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="scatter_note" value="&lt;i&gt;Scattered — no&lt;br&gt;pairing structure&lt;/i&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=8;fontColor=#999;" vertex="1" parent="1">
+          <mxGeometry x="55" y="1250" width="100" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- After CL -->
+        <mxCell id="after_label" value="&lt;b&gt;After CL Training&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;fontColor=#666;" vertex="1" parent="1">
+          <mxGeometry x="185" y="1165" width="110" height="20" as="geometry" />
+        </mxCell>
+        <!-- Clustered dots (after) -->
+        <mxCell id="dot_e1_a" value="e₁" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=7;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="195" y="1190" width="22" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="dot_o1_a" value="o₁" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=7;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="215" y="1195" width="22" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="pair1_link" value="" style="endArrow=none;html=1;strokeColor=#006100;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="217" y="1201" as="sourcePoint" />
+            <mxPoint x="215" y="1201" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dot_e2_a" value="e₂" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=7;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="250" y="1230" width="22" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="dot_o2_a" value="o₂" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=7;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="270" y="1225" width="22" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster_note" value="&lt;i&gt;Matched pairs&lt;br&gt;cluster together&lt;/i&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=8;fontColor=#006100;" vertex="1" parent="1">
+          <mxGeometry x="195" y="1260" width="100" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Cluster circles (dashed) -->
+        <mxCell id="cluster1" value="" style="ellipse;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#006100;strokeWidth=1;dashed=1;opacity=50;" vertex="1" parent="1">
+          <mxGeometry x="188" y="1183" width="55" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="cluster2" value="" style="ellipse;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#006100;strokeWidth=1;dashed=1;opacity=50;" vertex="1" parent="1">
+          <mxGeometry x="243" y="1222" width="55" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow between before/after -->
+        <mxCell id="transform_arrow" value="CL" style="endArrow=classic;html=1;strokeColor=#7B1FA2;strokeWidth=2;fontSize=9;fontColor=#7B1FA2;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="155" y="1220" as="sourcePoint" />
+            <mxPoint x="185" y="1220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

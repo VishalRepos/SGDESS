@@ -1,0 +1,16 @@
+% Section 3: Methodology
+\section{Methodology}
+\label{sec:methodology}
+% TODO: Write methodology
+
+% Stub labels for cross-references from ablation.tex (to be replaced with full subsections)
+\label{sec:contrastive}
+\label{sec:boundary}
+\label{sec:crossattn}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/dess_architecture.pdf}
+    \caption{Overview of the DESS architecture. The input sentence goes through DeBERTa encoding, then gets processed by two parallel GCN channels --- Semantic and Syntactic. The TIN module fuses both representations using residual connections and BiLSTM, producing unified features for span-based entity classification and pairwise sentiment classification.}
+    \label{fig:architecture}
+\end{figure*}

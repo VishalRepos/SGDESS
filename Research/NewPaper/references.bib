@@ -1,0 +1,662 @@
+% ============================================================================
+% references.bib — Bibliography for DESS ARR Paper
+% ============================================================================
+% Organization:
+%   1. Core papers (D2E2S, DeBERTa)
+%   2. ASTE baseline methods (Table 1)
+%   3. GNN foundation papers
+%   4. Transformer / pretrained model papers
+%   5. SemEval shared task & dataset papers
+%   6. Negative results literature
+%   7. Other cited works
+% ============================================================================
+
+
+% ============================================================================
+% 1. CORE PAPERS
+% ============================================================================
+
+@inproceedings{zhao2024dual,
+  title={Dual Encoder: Exploiting the Potential of Syntactic and Semantic for Aspect Sentiment Triplet Extraction},
+  author={Zhao, Xiaowei and Zhou, Yong and Xu, Xiujuan},
+  booktitle={Proceedings of the 2024 Joint International Conference on Computational Linguistics, Language Resources and Evaluation (LREC-COLING)},
+  pages={5401--5413},
+  year={2024}
+}
+
+@inproceedings{he2021deberta,
+  title={{DeBERTa}: Decoding-enhanced {BERT} with Disentangled Attention},
+  author={He, Pengcheng and Liu, Xiaodong and Gao, Jianfeng and Chen, Weizhu},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2021},
+  url={https://arxiv.org/abs/2006.03654}
+}
+
+@inproceedings{he2023debertav3,
+  title={{DeBERTaV3}: Improving {DeBERTa} using {ELECTRA}-Style Pre-Training with Gradient-Disentangled Embedding Sharing},
+  author={He, Pengcheng and Gao, Jianfeng and Chen, Weizhu},
+  booktitle={The Eleventh International Conference on Learning Representations},
+  year={2023}
+}
+
+
+% ============================================================================
+% 2. ASTE BASELINE METHODS (Table 1)
+% ============================================================================
+
+% --- Pipeline / early methods ---
+
+@inproceedings{peng2020knowing,
+  title={Knowing What, How and Why: A Near Complete Solution for Aspect-based Sentiment Analysis},
+  author={Peng, Haiyun and Xu, Lu and Bing, Lidong and Huang, Fei and Lu, Wei and Si, Luo},
+  booktitle={Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume={34},
+  number={05},
+  pages={8600--8607},
+  year={2020}
+}
+
+@article{wang2017multi,
+  title={Multi-task Memory Networks for Category-specific Aspect and Opinion Terms Co-extraction},
+  author={Wang, Wenya and Pan, Sinno Jialin and Dahlmeier, Daniel},
+  journal={arXiv preprint arXiv:1702.01776},
+  year={2017}
+}
+
+% --- Grid Tagging / Sequence Labeling ---
+
+@article{wu2020grid,
+  title={Grid Tagging Scheme for Aspect-oriented Fine-grained Opinion Extraction},
+  author={Wu, Zhen and Ying, Chengcan and Zhao, Fei and Fan, Zhifang and Dai, Xinyu and Xia, Rui},
+  journal={arXiv preprint arXiv:2010.04640},
+  year={2020}
+}
+
+@inproceedings{zhang2020multi,
+  title={A Multi-task Learning Framework for Opinion Triplet Extraction},
+  author={Zhang, Chen and Li, Qiuchi and Song, Dawei and Wang, Benyou},
+  booktitle={Findings of the Association for Computational Linguistics: EMNLP 2020},
+  pages={819--828},
+  year={2020}
+}
+
+% --- Span-based methods ---
+
+@inproceedings{xu2021learning,
+  title={Learning Span-Level Interactions for Aspect Sentiment Triplet Extraction},
+  author={Xu, Lu and Chia, Yew Ken and Bing, Lidong},
+  booktitle={Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (Volume 1: Long Papers)},
+  pages={4755--4766},
+  year={2021}
+}
+
+@article{li2022span,
+  title={A Span-sharing Joint Extraction Framework for Harvesting Aspect Sentiment Triplets},
+  author={Li, You and Lin, Yongdong and Lin, Yuming and Chang, Liang and Zhang, Huibing},
+  journal={Knowledge-Based Systems},
+  volume={242},
+  pages={108366},
+  year={2022},
+  publisher={Elsevier}
+}
+
+@inproceedings{chen2022span,
+  title={A Span-level Bidirectional Network for Aspect Sentiment Triplet Extraction},
+  author={Chen, Yuqi and Keming, Chen and Sun, Xian and Zhang, Zequn},
+  booktitle={Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing},
+  pages={4300--4309},
+  year={2022}
+}
+
+@article{feng2023improving,
+  title={Improving Span-based Aspect Sentiment Triplet Extraction with Abundant Syntax Knowledge},
+  author={Feng, Lingcong and Zeng, Biqing and He, Lewei and Xu, Mayi and Deng, Huimin and Chen, Pengfei and Huang, Zipeng and Du, Weihua},
+  journal={Neural Processing Letters},
+  volume={55},
+  number={5},
+  pages={5833--5854},
+  year={2023},
+  publisher={Springer}
+}
+
+% --- GCN-based ASTE methods ---
+
+@inproceedings{chen2022enhanced,
+  title={Enhanced Multi-Channel Graph Convolutional Network for Aspect Sentiment Triplet Extraction},
+  author={Chen, Hao and Zhai, Zepeng and Feng, Fangxiang and Li, Ruifan and Wang, Xiaojie},
+  booktitle={Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages={2974--2985},
+  year={2022}
+}
+
+@inproceedings{peng2023ptgcn,
+  title={Prompt-based Tri-Channel Graph Convolution Neural Network for Aspect-based Sentiment Analysis},
+  author={Peng, Yu and Liu, Min and Zhang, Yuxiang},
+  booktitle={Proceedings of the 2023 International Joint Conference on Artificial Intelligence (IJCAI)},
+  year={2023}
+}
+
+@inproceedings{liang2023stage,
+  title={{STAGE}: Span Tagging and Greedy Inference Scheme for Aspect Sentiment Triplet Extraction},
+  author={Liang, Shuo and Wei, Wei and Mao, Xian-Ling and Fu, Yuanyuan and Fang, Rui and Chen, Dangyang},
+  booktitle={Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume={37},
+  number={11},
+  pages={13174--13182},
+  year={2023}
+}
+
+% --- Contrastive / advanced methods ---
+
+@inproceedings{mukherjee2023contraste,
+  title={{CONTRASTE}: Supervised Contrastive Pre-training With Aspect-based Prompts For Aspect Sentiment Triplet Extraction},
+  author={Mukherjee, Rajdeep and Kannen, Nithish and Pandey, Saurabh Kumar and Goyal, Pawan},
+  booktitle={Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing},
+  year={2023}
+}
+
+@inproceedings{mukherjee2021paste,
+  title={{PASTE}: A Tagging-Free Decoding Framework Using Pointer Networks for Aspect Sentiment Triplet Extraction},
+  author={Mukherjee, Rajdeep and Nayak, Tapas and Butala, Yash and Bhattacharya, Sourangshu and Goyal, Pawan},
+  booktitle={Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing},
+  pages={9279--9291},
+  year={2021}
+}
+
+% --- Generation-based methods ---
+
+@inproceedings{mao2022seq2path,
+  title={Seq2path: Generating Sentiment Tuples as Paths of a Tree},
+  author={Mao, Yue and Shen, Yi and Yang, Jingchao and Zhu, Xiaoying and Cai, Longjun},
+  booktitle={Findings of the Association for Computational Linguistics: ACL 2022},
+  pages={2215--2225},
+  year={2022}
+}
+
+@inproceedings{mao2021joint,
+  title={A Joint Training Dual-{MRC} Framework for Aspect Based Sentiment Analysis},
+  author={Mao, Yue and Shen, Yi and Yu, Chao and Cai, Longjun},
+  booktitle={Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume={35},
+  number={15},
+  pages={13543--13551},
+  year={2021}
+}
+
+% --- Transformer-based ASTE ---
+
+@inproceedings{naglik2024aste,
+  title={{ASTE}-Transformer: A Deep Learning Approach for Aspect Sentiment Triplet Extraction},
+  author={Naglik, Jacob and Lango, Mateusz},
+  booktitle={Findings of the 2024 Conference on Empirical Methods in Natural Language Processing},
+  year={2024}
+}
+
+@article{yuan2023encoding,
+  title={Encoding Syntactic Information into Transformers for Aspect-based Sentiment Triplet Extraction},
+  author={Yuan, Li and Wang, Jin and Yu, Liang-Chih and Zhang, Xuejie},
+  journal={IEEE Transactions on Affective Computing},
+  volume={15},
+  number={2},
+  pages={722--735},
+  year={2023},
+  publisher={IEEE}
+}
+
+% --- Other ASTE baselines from Table 1 ---
+
+@article{zhu2022deep,
+  title={Deep Learning for Aspect-based Sentiment Analysis: A Review},
+  author={Zhu, Linan and Xu, Minhao and Bao, Yinwei and Xu, Yifei and Kong, Xiangjie},
+  journal={PeerJ Computer Science},
+  volume={8},
+  pages={e1044},
+  year={2022},
+  publisher={PeerJ Inc.}
+}
+
+@inproceedings{liu2022robustly,
+  title={A Robustly Optimized {BMRC} for Aspect Sentiment Triplet Extraction},
+  author={Liu, Shu and Li, Kaiwen and Li, Zuhe},
+  booktitle={Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies},
+  pages={272--278},
+  year={2022}
+}
+
+@article{wang2021explicit,
+  title={Explicit Interaction Network for Aspect Sentiment Triplet Extraction},
+  author={Wang, Peiyi and Liu, Tianyu and Dai, Damai and Xu, Runxin and Chang, Baobao and Sui, Zhifang},
+  journal={arXiv preprint arXiv:2106.11148},
+  year={2021}
+}
+
+@inproceedings{zhang2022boundary,
+  title={Boundary-driven Table-filling for Aspect Sentiment Triplet Extraction},
+  author={Zhang, Yice and Yang, Yifan and Li, Yihui and Liang, Bin and Chen, Shiwei and Dang, Yixue and Yang, Min and Xu, Ruifeng},
+  booktitle={Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing},
+  pages={6485--6498},
+  year={2022}
+}
+
+@article{jiang2023semantically,
+  title={A Semantically Enhanced Dual Encoder for Aspect Sentiment Triplet Extraction},
+  author={Jiang, Baoxing and Liang, Shehui and Liu, Peiyu and Dong, Kaifang and Li, Hongye},
+  journal={Neurocomputing},
+  volume={562},
+  pages={126917},
+  year={2023},
+  publisher={Elsevier}
+}
+
+@inproceedings{zhai2022mrc,
+  title={{COM-MRC}: A Context-masked Machine Reading Comprehension Framework for Aspect Sentiment Triplet Extraction},
+  author={Zhai, Zepeng and Chen, Hao and Feng, Fangxiang and Li, Ruifan and Wang, Xiaojie},
+  booktitle={Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing},
+  pages={3230--3241},
+  year={2022}
+}
+
+@inproceedings{yu2023making,
+  title={Making Better Use of Training Corpus: Retrieval-based Aspect Sentiment Triplet Extraction via Label Interpolation},
+  author={Yu, Guoxin and Liu, Lemao and Jiang, Haiyun and Shi, Shuming and Ao, Xiang},
+  booktitle={Findings of the Association for Computational Linguistics: ACL 2023},
+  pages={4914--4927},
+  year={2023}
+}
+
+@inproceedings{yu2021aspect,
+  title={Aspect Sentiment Triplet Extraction Using Reinforcement Learning},
+  author={Yu Bai Jian, Samson and Nayak, Tapas and Majumder, Navonil and Poria, Soujanya},
+  booktitle={Proceedings of the 30th ACM International Conference on Information \& Knowledge Management},
+  pages={3603--3607},
+  year={2021}
+}
+
+@inproceedings{xu2020position,
+  title={Position-Aware Tagging for Aspect Sentiment Triplet Extraction},
+  author={Xu, Lu and Li, Hao and Lu, Wei and Bing, Lidong},
+  booktitle={Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  year={2020},
+  organization={Association for Computational Linguistics}
+}
+
+
+% --- TAGS (Mao et al. 2021 — uses mao2021joint key above for Dual-MRC) ---
+% TAGS is from the same group; the TAGS-specific entry:
+@inproceedings{mao2021tags,
+  title={A Joint Training Dual-{MRC} Framework for Aspect Based Sentiment Analysis},
+  author={Mao, Yue and Shen, Yi and Yu, Chao and Cai, Longjun},
+  booktitle={Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume={35},
+  number={15},
+  pages={13543--13551},
+  year={2021},
+  note={Includes TAGS model variant}
+}
+
+
+% ============================================================================
+% 3. GNN FOUNDATION PAPERS
+% ============================================================================
+
+@inproceedings{kipf2017semi,
+  title={Semi-Supervised Classification with Graph Convolutional Networks},
+  author={Kipf, Thomas N. and Welling, Max},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2017}
+}
+
+@inproceedings{brody2022how,
+  title={How Attentive are Graph Attention Networks?},
+  author={Brody, Shaked and Alon, Uri and Yahav, Eran},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2022},
+  note={Introduces GATv2}
+}
+
+@inproceedings{hamilton2017inductive,
+  title={Inductive Representation Learning on Large Graphs},
+  author={Hamilton, William L. and Ying, Rex and Leskovec, Jure},
+  booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+  volume={30},
+  year={2017},
+  note={Introduces GraphSAGE}
+}
+
+@inproceedings{velickovic2018graph,
+  title={Graph Attention Networks},
+  author={Veli{\v{c}}kovi{\'c}, Petar and Cucurull, Guillem and Casanova, Arantxa and Romero, Adriana and Li{\`o}, Pietro and Bengio, Yoshua},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2018}
+}
+
+@inproceedings{li2016gated,
+  title={Gated Graph Sequence Neural Networks},
+  author={Li, Yujia and Tarlow, Daniel and Brockschmidt, Marc and Zemel, Richard},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2016}
+}
+
+@inproceedings{xu2019powerful,
+  title={How Powerful are Graph Neural Networks?},
+  author={Xu, Keyulu and Hu, Weihua and Leskovec, Jure and Jegelka, Stefanie},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2019}
+}
+
+% --- GNN for ABSA ---
+
+@inproceedings{li2021dual,
+  title={Dual Graph Convolutional Networks for Aspect-based Sentiment Analysis},
+  author={Li, Ruifan and Chen, Hao and Feng, Fangxiang and Ma, Zhanyu and Wang, Xiaojie and Hovy, Eduard},
+  booktitle={Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (Volume 1: Long Papers)},
+  pages={6319--6329},
+  year={2021}
+}
+
+@inproceedings{zhang2019aspect,
+  title={Aspect-based Sentiment Classification with Aspect-specific Graph Convolutional Networks},
+  author={Zhang, Chen and Li, Qiuchi and Song, Dawei},
+  booktitle={Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)},
+  pages={4568--4578},
+  year={2019}
+}
+
+
+% ============================================================================
+% 4. TRANSFORMER / PRETRAINED MODEL PAPERS
+% ============================================================================
+
+@inproceedings{devlin2019bert,
+  title={{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding},
+  author={Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina},
+  booktitle={Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)},
+  pages={4171--4186},
+  year={2019}
+}
+
+@inproceedings{vaswani2017attention,
+  title={Attention Is All You Need},
+  author={Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, {\L}ukasz and Polosukhin, Illia},
+  booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+  volume={30},
+  year={2017}
+}
+
+@article{liu2019roberta,
+  title={{RoBERTa}: A Robustly Optimized {BERT} Pretraining Approach},
+  author={Liu, Yinhan and Ott, Myle and Goyal, Naman and Du, Jingfei and Joshi, Mandar and Chen, Danqi and Levy, Omer and Lewis, Mike and Zettlemoyer, Luke and Stoyanov, Veselin},
+  journal={arXiv preprint arXiv:1907.11692},
+  year={2019}
+}
+
+@inproceedings{clark2020electra,
+  title={{ELECTRA}: Pre-training Text Encoders as Discriminators Rather Than Generators},
+  author={Clark, Kevin and Luong, Minh-Thang and Le, Quoc V. and Manning, Christopher D.},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2020}
+}
+
+
+% ============================================================================
+% 5. SEMEVAL SHARED TASK & DATASET PAPERS
+% ============================================================================
+
+@inproceedings{pontiki2014semeval,
+  title={{SemEval}-2014 Task 4: Aspect Based Sentiment Analysis},
+  author={Pontiki, Maria and Galanis, Dimitris and Pavlopoulos, John and Papageorgiou, Harris and Androutsopoulos, Ion and Manandhar, Suresh},
+  booktitle={Proceedings of the 8th International Workshop on Semantic Evaluation (SemEval 2014)},
+  pages={27--35},
+  year={2014}
+}
+
+@inproceedings{pontiki2015semeval,
+  title={{SemEval}-2015 Task 12: Aspect Based Sentiment Analysis},
+  author={Pontiki, Maria and Galanis, Dimitrios and Papageorgiou, Harris and Manandhar, Suresh and Androutsopoulos, Ion},
+  booktitle={Proceedings of the 9th International Workshop on Semantic Evaluation (SemEval 2015)},
+  pages={486--495},
+  year={2015}
+}
+
+@inproceedings{pontiki2016semeval,
+  title={{SemEval}-2016 Task 5: Aspect Based Sentiment Analysis},
+  author={Pontiki, Maria and Galanis, Dimitrios and Papageorgiou, Haris and Androutsopoulos, Ion and Manandhar, Suresh and Al-Smadi, Mohammad and Al-Ayyoub, Mahmoud and Zhao, Yanyan and Qin, Bing and De Clercq, Orph{\'e}e and others},
+  booktitle={Proceedings of the 10th International Workshop on Semantic Evaluation (SemEval 2016)},
+  pages={19--30},
+  year={2016}
+}
+
+% ASTE-Data-V2 (Xu et al. 2020 — same as xu2020position above, which introduced the refined dataset)
+
+
+% ============================================================================
+% 6. NEGATIVE RESULTS LITERATURE
+% ============================================================================
+
+@inproceedings{rogers2020primer,
+  title={A Primer in {BERTology}: What We Know About How {BERT} Works},
+  author={Rogers, Anna and Kovaleva, Olga and Rumshisky, Anna},
+  booktitle={Transactions of the Association for Computational Linguistics},
+  volume={8},
+  pages={842--866},
+  year={2020}
+}
+
+@article{dodge2019show,
+  title={Show Your Work: Improved Reporting of Experimental Results},
+  author={Dodge, Jesse and Gururangan, Suchin and Card, Dallas and Schwartz, Roy and Smith, Noah A.},
+  journal={Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)},
+  pages={2185--2194},
+  year={2019}
+}
+
+@article{bouthillier2021accounting,
+  title={Accounting for Variance in Machine Learning Benchmarks},
+  author={Bouthillier, Xavier and Laurent, C{\'e}sar and Vincent, Pascal},
+  journal={Proceedings of Machine Learning and Systems},
+  volume={3},
+  pages={747--769},
+  year={2021}
+}
+
+@inproceedings{negativeresults2020workshop,
+  title={Proceedings of the First Workshop on Insights from Negative Results in {NLP}},
+  author={Sedoc, Jo{\~a}o and Rogers, Anna and Rumshisky, Anna and Tafreshi, Shabnam},
+  booktitle={Proceedings of the First Workshop on Insights from Negative Results in NLP},
+  year={2020},
+  publisher={Association for Computational Linguistics}
+}
+
+@inproceedings{ulmer2022experimental,
+  title={Experimental Standards for Deep Learning in Natural Language Processing Research},
+  author={Ulmer, Dennis and Hardmeier, Christian and Frellsen, Jes},
+  booktitle={Findings of the Association for Computational Linguistics: EMNLP 2022},
+  pages={2673--2692},
+  year={2022}
+}
+
+@article{crane2018questionable,
+  title={Questionable Answers in Question Answering Research: Reproducibility and Variability of Published Results},
+  author={Crane, Matt},
+  journal={Transactions of the Association for Computational Linguistics},
+  volume={6},
+  pages={241--252},
+  year={2018}
+}
+
+@inproceedings{sellam2022multiberts,
+  title={The {MultiBERTs}: {BERT} Reproductions for Robustness Analysis},
+  author={Sellam, Thibault and Yadlowsky, Steve and Wei, Jason and Saphra, Naomi and D'Amour, Alexander and Linzen, Tal and Bastings, Jaap and Turc, Iulia and Eisenstein, Jacob and Das, Dipanjan and Tenney, Ian and Pavlick, Ellie},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2022}
+}
+
+
+% ============================================================================
+% 7. OTHER CITED WORKS (from old paper, general ABSA, etc.)
+% ============================================================================
+
+@inproceedings{gao2021simcse,
+  title={{SimCSE}: Simple Contrastive Learning of Sentence Embeddings},
+  author={Gao, Tianyu and Yao, Xingcheng and Chen, Danqi},
+  booktitle={Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing},
+  pages={6894--6910},
+  year={2021}
+}
+
+@misc{zhang2022survey,
+  title={A Survey on Aspect-Based Sentiment Analysis: Tasks, Methods, and Challenges},
+  author={Zhang, Wenxuan and Li, Xin and Deng, Yang and Bing, Lidong and Lam, Wai},
+  year={2022},
+  eprint={2203.01054},
+  archivePrefix={arXiv},
+  primaryClass={cs.CL}
+}
+
+@article{nazir2020issues,
+  title={Issues and Challenges of Aspect-based Sentiment Analysis: A Comprehensive Survey},
+  author={Nazir, Ambreen and Rao, Yuan and Wu, Lianwei and Sun, Ling},
+  journal={IEEE Transactions on Affective Computing},
+  volume={13},
+  number={2},
+  pages={845--863},
+  year={2020},
+  publisher={IEEE}
+}
+
+@inproceedings{hochreiter1997long,
+  title={Long Short-Term Memory},
+  author={Hochreiter, Sepp and Schmidhuber, J{\"u}rgen},
+  journal={Neural Computation},
+  volume={9},
+  number={8},
+  pages={1735--1780},
+  year={1997}
+}
+
+@inproceedings{kingma2015adam,
+  title={Adam: A Method for Stochastic Optimization},
+  author={Kingma, Diederik P. and Ba, Jimmy},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2015}
+}
+
+@inproceedings{loshchilov2019decoupled,
+  title={Decoupled Weight Decay Regularization},
+  author={Loshchilov, Ilya and Hutter, Frank},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2019},
+  note={Introduces AdamW optimizer}
+}
+
+@article{liu2012survey,
+  title={A Survey of Opinion Mining and Sentiment Analysis},
+  author={Liu, Bing and Zhang, Lei},
+  journal={Mining Text Data},
+  pages={415--463},
+  year={2012},
+  publisher={Springer}
+}
+
+@inproceedings{yan2021unified,
+  title={A Unified Generative Framework for Aspect-based Sentiment Analysis},
+  author={Yan, Hang and Dai, Junqi and Ji, Tuo and Qiu, Xipeng and Zhang, Zheng},
+  booktitle={Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (Volume 1: Long Papers)},
+  pages={2416--2429},
+  year={2021}
+}
+
+@inproceedings{li2021learning,
+  title={Learning Implicit Sentiment in Aspect-based Sentiment Analysis with Supervised Contrastive Pre-Training},
+  author={Li, Zhengyan and Zou, Yicheng and Zhang, Chong and Zhang, Qi and Wei, Zhongyu},
+  booktitle={Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing},
+  pages={246--256},
+  year={2021}
+}
+
+@article{scaria2023instructabsa,
+  title={{InstructABSA}: Instruction Learning for Aspect Based Sentiment Analysis},
+  author={Scaria, Kevin and Gupta, Himanshu and Sawant, Saurabh Arjun and Mishra, Swaroop and Baral, Chitta},
+  journal={arXiv preprint arXiv:2302.08624},
+  year={2023}
+}
+
+@inproceedings{wang2022contrastive,
+  title={A Contrastive Cross-Channel Data Augmentation Framework for Aspect-Based Sentiment Analysis},
+  author={Wang, Bing and Ding, Liang and Zhong, Qihuang and Li, Ximing and Tao, Dacheng},
+  booktitle={Proceedings of the 29th International Conference on Computational Linguistics},
+  pages={6691--6704},
+  year={2022}
+}
+
+@inproceedings{chen2019transfer,
+  title={Transfer Capsule Network for Aspect Level Sentiment Classification},
+  author={Chen, Zhuang and Qian, Tieyun},
+  booktitle={Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics},
+  pages={547--556},
+  year={2019}
+}
+
+@article{liang2022aspect,
+  title={Aspect-based Sentiment Analysis via Affective Knowledge Enhanced Graph Convolutional Networks},
+  author={Liang, Bin and Su, Hang and Gui, Lin and Cambria, Erik and Xu, Ruifeng},
+  journal={Knowledge-Based Systems},
+  volume={235},
+  pages={107643},
+  year={2022},
+  publisher={Elsevier}
+}
+
+@inproceedings{tian2021aspect,
+  title={Aspect-based Sentiment Analysis with Type-aware Graph Convolutional Networks and Layer Ensemble},
+  author={Tian, Yuanhe and Chen, Guimin and Song, Yan},
+  booktitle={Proceedings of the 2021 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies},
+  pages={2910--2922},
+  year={2021}
+}
+
+@article{wang2020relational,
+  title={Relational Graph Attention Network for Aspect-based Sentiment Analysis},
+  author={Wang, Kai and Shen, Weizhou and Yang, Yunyi and Quan, Xiaojun and Wang, Rui},
+  journal={arXiv preprint arXiv:2004.12362},
+  year={2020}
+}
+
+@inproceedings{sun2019aspect,
+  title={Aspect-level Sentiment Analysis via Convolution over Dependency Tree},
+  author={Sun, Kai and Zhang, Richong and Mensah, Samuel and Mao, Yongyi and Liu, Xudong},
+  booktitle={Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)},
+  pages={5679--5688},
+  year={2019}
+}
+
+@inproceedings{fan2019target,
+  title={Target-oriented Opinion Words Extraction with Target-fused Neural Sequence Labeling},
+  author={Fan, Zhifang and Wu, Zhen and Dai, Xinyu and Huang, Shujian and Chen, Jiajun},
+  booktitle={Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)},
+  pages={2509--2518},
+  year={2019}
+}
+
+@inproceedings{paszke2019pytorch,
+  title={{PyTorch}: An Imperative Style, High-Performance Deep Learning Library},
+  author={Paszke, Adam and Gross, Sam and Massa, Francisco and Lerer, Adam and Bradbury, James and Chanan, Gregory and Killeen, Trevor and Lin, Zeming and Gimelshein, Natalia and Antiga, Luca and others},
+  booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+  volume={32},
+  year={2019}
+}
+
+@inproceedings{fey2019fast,
+  title={Fast Graph Representation Learning with {PyTorch Geometric}},
+  author={Fey, Matthias and Lenssen, Jan Eric},
+  booktitle={ICLR Workshop on Representation Learning on Graphs and Manifolds},
+  year={2019}
+}
+
+@article{wolf2020transformers,
+  title={Transformers: State-of-the-Art Natural Language Processing},
+  author={Wolf, Thomas and Debut, Lysandre and Sanh, Victor and Chaumond, Julien and Delangue, Clement and Moi, Anthony and Cistac, Pierric and Rault, Tim and Louf, R{\'e}mi and Funtowicz, Morgan and others},
+  journal={Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations},
+  pages={38--45},
+  year={2020}
+}

@@ -1,0 +1,44 @@
+% Section 1: Introduction
+\section{Introduction}
+\label{sec:introduction}
+
+Aspect Sentiment Triplet Extraction (ASTE) is a fine-grained sentiment analysis task where the goal is to pull out structured triplets $(a, o, s)$ from text --- $a$ being the aspect term, $o$ the opinion expression, and $s \in \{\textit{positive}, \textit{negative}, \textit{neutral}\}$ the sentiment linking them~\citep{peng2020knowing}.
+Take the sentence \textit{``The camera quality is excellent but battery life disappoints''} as an example. A good ASTE system should extract \textit{(camera quality, excellent, positive)} and \textit{(battery life, disappoints, negative)}.
+Compared to simpler subtasks like just extracting aspects or opinions on their own, ASTE needs the model to handle all three elements together, which makes it one of the trickier problems in Aspect-Based Sentiment Analysis (ABSA)~\citep{zhang2022survey}.
+
+What makes ASTE difficult is that aspect and opinion terms can be far apart in a sentence, linked through complicated syntactic structures, or sometimes not even explicitly stated~\citep{nazir2020issues}.
+To handle these cases properly, a model needs to understand both the meaning of individual words and the grammatical relationships between them.
+That is why recent work has been combining pretrained language models with structured representations like dependency parse trees~\citep{chen2022enhanced, zhao2024dual}.
+
+Even with all this progress, there are two gaps we noticed in the current ASTE literature.
+The first one is that almost every existing method uses BERT~\citep{devlin2019bert} as the backbone encoder. BERT works well, but it has known weaknesses when it comes to modeling disentangled content-position interactions and relative positional dependencies~\citep{he2021deberta}.
+DeBERTa~\citep{he2021deberta, he2023debertav3}, which separates content and position in its attention mechanism, has shown big improvements on NLU benchmarks but nobody has really explored it for ASTE.
+The second gap is about negative results. People have proposed many architectural additions for ABSA --- contrastive learning~\citep{li2021learning, mukherjee2023contraste}, boundary-aware span refinement, attention-based fusion, and so on --- but there is almost no systematic study of when and why these things fail.
+Negative results rarely get reported, so researchers end up trying the same ideas without knowing they probably will not work for certain setups.
+
+We try to address both of these gaps in this paper.
+We introduce DESS (DeBERTa Enhanced Syntactic-Semantic), which plugs DeBERTa into the D2E2S dual-channel GCN architecture~\citep{zhao2024dual} for ASTE.
+We replace the BERT encoder with DeBERTa variants at different scales --- V3-Base (86M parameters), V3-Large (304M), and V2-xxLarge (1.5B) --- while keeping the dual-channel structure intact. One channel is an Enhanced Semantic GCN with relative position-aware attention, and the other is a Syntactic GCN that operates on dependency parse trees.
+Both channels feed into a heterogeneous feature integration module (TIN), which then passes the fused features to span-based entity and pairwise sentiment classifiers.
+
+Our contributions can be summarized as follows:
+
+\begin{enumerate}
+    \item We propose DESS and show that simply replacing BERT with DeBERTa in a dual-channel GCN architecture gives consistent and significant improvements for ASTE. DeBERTa's disentangled attention turns out to be quite effective for capturing long-range aspect-opinion dependencies.
+
+    \item We achieve state-of-the-art results on four SemEval benchmarks. DESS-V2-xxLarge gets 79.98\% Triplet F1 on 14RES, 74.22\% on 15RES, and 77.16\% on 16RES, outperforming over 40 prior methods including recent contrastive and generation-based ones.
+
+    \item We present a detailed negative results analysis of three architectural improvements --- contrastive learning ($-1.04\%$ F1), span boundary refinement ($-5.68\%$ F1), and cross-attention fusion (no improvement) --- with explanations for why each one failed. We think this kind of analysis is useful for the community to avoid wasting effort on similar directions.
+\end{enumerate}
+
+Reporting negative results is something the NLP community has been pushing for more~\citep{negativeresults2020workshop, dodge2019show}, and we agree it is important.
+By sharing not just what worked but also what did not, we hope to help other researchers skip the dead ends and focus on more promising directions.
+What we found across all three failed improvements is a common pattern: when you already have a strong encoder and well-designed GCN channels, adding more modules on top tends to create optimization conflicts rather than bringing in useful new information.
+
+The rest of this paper is organized as follows.
+Section~\ref{sec:related_work} covers related work on ASTE methods, GNN-based ABSA, transformer approaches, and negative results in NLP.
+Section~\ref{sec:methodology} describes the DESS architecture and the three improvements we attempted.
+Section~\ref{sec:experimental_setup} explains the experimental setup.
+Section~\ref{sec:results} presents the main results, and Section~\ref{sec:ablation} has the ablation study and negative results analysis.
+Section~\ref{sec:analysis} provides further discussion.
+We wrap up in Section~\ref{sec:conclusion}.

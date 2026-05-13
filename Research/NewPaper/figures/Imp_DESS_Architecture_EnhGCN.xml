@@ -1,0 +1,381 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-04-19T00:00:00.000Z" agent="Kiro" version="24.0.0" type="device">
+  <diagram name="Enhanced SemGCN Architecture" id="EnhSemGCN_Arch">
+    <mxGraphModel dx="1800" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ============================================================ -->
+        <!-- TITLE -->
+        <!-- ============================================================ -->
+        <mxCell id="title" value="&lt;b&gt;Enhanced Semantic GCN (EnhancedSemGCN) Architecture&lt;/b&gt;&lt;br&gt;&lt;i&gt;Replacing standard Multi-Head Attention + GCN with Relative Position Encoding, Multi-Scale Features, and Global Context&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="250" y="20" width="1100" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- INPUT: Token Embeddings from DeBERTa + BiLSTM -->
+        <!-- ============================================================ -->
+        <mxCell id="input_box" value="&lt;b&gt;Input: H&lt;sup&gt;(0)&lt;/sup&gt;&lt;/b&gt;&lt;br&gt;Token Embeddings&lt;br&gt;[batch, seq_len, emb_dim]&lt;br&gt;&lt;i&gt;from DeBERTa + BiLSTM&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="620" y="90" width="360" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow: Input to Enhanced MHA -->
+        <mxCell id="arrow_input_mha" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="input_box" target="mha_container">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- ENHANCED MULTI-HEAD ATTENTION WITH RELATIVE POSITION -->
+        <!-- ============================================================ -->
+        <mxCell id="mha_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="200" width="920" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="mha_title" value="&lt;b&gt;Enhanced Multi-Head Attention with Relative Position Encoding&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=13;fontColor=#7D6608;" vertex="1" parent="1">
+          <mxGeometry x="490" y="205" width="620" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- Q and K Linear Projections -->
+        <mxCell id="q_proj" value="&lt;b&gt;Q&lt;/b&gt;&lt;br&gt;Linear&lt;br&gt;Projection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="400" y="250" width="110" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="k_proj" value="&lt;b&gt;K&lt;/b&gt;&lt;br&gt;Linear&lt;br&gt;Projection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="540" y="250" width="110" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Relative Position Embedding -->
+        <mxCell id="rel_pos_emb" value="&lt;b&gt;Relative Position&lt;br&gt;Embedding&lt;/b&gt;&lt;br&gt;(2M+1 entries, d_k dim)&lt;br&gt;M=128" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="700" y="240" width="170" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- Standard Attention Scores -->
+        <mxCell id="std_attn" value="&lt;b&gt;Standard Scores&lt;/b&gt;&lt;br&gt;QK&lt;sup&gt;T&lt;/sup&gt; / √d_k" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="420" y="340" width="140" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Relative Position Scores -->
+        <mxCell id="rel_scores" value="&lt;b&gt;Relative Position&lt;br&gt;Scores&lt;/b&gt;&lt;br&gt;Q · R_K / √d_k" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="620" y="340" width="160" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Addition -->
+        <mxCell id="add_scores" value="&lt;b&gt;⊕&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=18;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="830" y="340" width="50" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Softmax + Dropout -->
+        <mxCell id="softmax_drop" value="&lt;b&gt;Softmax&lt;/b&gt;&lt;br&gt;+ Dropout" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="930" y="250" width="110" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Attention Output -->
+        <mxCell id="attn_output" value="&lt;b&gt;Attention Matrix&lt;/b&gt;&lt;br&gt;A ∈ ℝ&lt;sup&gt;h×n×n&lt;/sup&gt;&lt;br&gt;&lt;i&gt;(h heads averaged)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="910" y="330" width="150" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows within MHA -->
+        <mxCell id="a_q_std" style="rounded=1;exitX=0.5;exitY=1;entryX=0.25;entryY=0;strokeColor=#666;" edge="1" parent="1" source="q_proj" target="std_attn">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_k_std" style="rounded=1;exitX=0.5;exitY=1;entryX=0.75;entryY=0;strokeColor=#666;" edge="1" parent="1" source="k_proj" target="std_attn">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_rel_emb_scores" style="rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#9673a6;" edge="1" parent="1" source="rel_pos_emb" target="rel_scores">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_std_add" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#666;" edge="1" parent="1" source="std_attn" target="add_scores">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_rel_add" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#9673a6;" edge="1" parent="1" source="rel_scores" target="add_scores">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_add_soft" style="rounded=1;exitX=1;exitY=0;entryX=0.5;entryY=1;strokeColor=#666;" edge="1" parent="1" source="add_scores" target="softmax_drop">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_soft_out" style="rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeColor=#666;" edge="1" parent="1" source="softmax_drop" target="attn_output">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- SELF-LOOP + MASKING -->
+        <!-- ============================================================ -->
+        <mxCell id="selfloop" value="&lt;b&gt;Self-Loop Addition&lt;/b&gt;&lt;br&gt;A' = A − diag(A) + I&lt;br&gt;&lt;i&gt;+ Sequence Masking&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="660" y="460" width="280" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="a_attn_selfloop" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="attn_output" target="selfloop">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- MULTI-SCALE GCN LAYERS -->
+        <!-- ============================================================ -->
+        <mxCell id="gcn_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;arcSize=8;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="555" width="920" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="gcn_title" value="&lt;b&gt;Multi-Scale GCN Layers (L=2)&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=13;fontColor=#2D7600;" vertex="1" parent="1">
+          <mxGeometry x="640" y="560" width="320" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- GCN Layer 1 -->
+        <mxCell id="gcn_l1" value="&lt;b&gt;GCN Layer 1&lt;/b&gt;&lt;br&gt;H&lt;sup&gt;(1)&lt;/sup&gt; = ReLU(Â·H&lt;sup&gt;(0)&lt;/sup&gt;·W&lt;sub&gt;1&lt;/sub&gt; / D̂)&lt;br&gt;+ Dropout" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="390" y="600" width="250" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- GCN Layer 2 -->
+        <mxCell id="gcn_l2" value="&lt;b&gt;GCN Layer 2&lt;/b&gt;&lt;br&gt;H&lt;sup&gt;(2)&lt;/sup&gt; = ReLU(Â·H&lt;sup&gt;(1)&lt;/sup&gt;·W&lt;sub&gt;2&lt;/sub&gt; / D̂)&lt;br&gt;&lt;i&gt;(no dropout on last layer)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="700" y="600" width="260" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows between GCN layers -->
+        <mxCell id="a_gcn12" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeWidth=2;strokeColor=#2D7600;" edge="1" parent="1" source="gcn_l1" target="gcn_l2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Feature collection arrows -->
+        <mxCell id="feat_l1" value="f&lt;sub&gt;1&lt;/sub&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#2D7600;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="480" y="670" width="40" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="feat_l2" value="f&lt;sub&gt;2&lt;/sub&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#2D7600;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="800" y="670" width="40" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Multi-Scale Feature Extraction -->
+        <mxCell id="multiscale" value="&lt;b&gt;Multi-Scale Feature Extraction&lt;/b&gt;&lt;br&gt;H&lt;sub&gt;ms&lt;/sub&gt; = Σ(softmax(α&lt;sub&gt;l&lt;/sub&gt;) · f&lt;sub&gt;l&lt;/sub&gt;) → Linear Fusion&lt;br&gt;&lt;i&gt;Learnable scale weights α ∈ ℝ&lt;sup&gt;L&lt;/sup&gt;&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="460" y="710" width="380" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows from GCN layers to multi-scale -->
+        <mxCell id="a_l1_ms" style="rounded=1;exitX=0.5;exitY=1;entryX=0.25;entryY=0;strokeColor=#2D7600;dashed=1;" edge="1" parent="1" source="gcn_l1" target="multiscale">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_l2_ms" style="rounded=1;exitX=0.5;exitY=1;entryX=0.75;entryY=0;strokeColor=#2D7600;dashed=1;" edge="1" parent="1" source="gcn_l2" target="multiscale">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow from selfloop to GCN -->
+        <mxCell id="a_selfloop_gcn" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="selfloop" target="gcn_container">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="adj_label" value="Â (adjacency)" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#666666;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="810" y="525" width="100" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- GLOBAL CONTEXT AGGREGATION -->
+        <!-- ============================================================ -->
+        <mxCell id="gca_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#deebf7;strokeColor=#5B9BD5;strokeWidth=2;arcSize=8;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="800" width="920" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="gca_title" value="&lt;b&gt;Global Context Aggregation&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=13;fontColor=#1F4E79;" vertex="1" parent="1">
+          <mxGeometry x="640" y="805" width="320" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- Global Avg Pool -->
+        <mxCell id="gavg" value="&lt;b&gt;Global Avg&lt;br&gt;Pooling&lt;/b&gt;&lt;br&gt;mean(H, dim=1)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#deebf7;strokeColor=#5B9BD5;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="390" y="845" width="140" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Global Max Pool -->
+        <mxCell id="gmax" value="&lt;b&gt;Masked Global&lt;br&gt;Max Pooling&lt;/b&gt;&lt;br&gt;max(H_masked, dim=1)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#deebf7;strokeColor=#5B9BD5;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="560" y="845" width="150" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Concat -->
+        <mxCell id="gca_concat" value="&lt;b&gt;Concat&lt;/b&gt;&lt;br&gt;[avg; max]&lt;br&gt;→ FC(2d, d)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#deebf7;strokeColor=#5B9BD5;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="740" y="845" width="130" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Sigmoid Gate -->
+        <mxCell id="gca_gate" value="&lt;b&gt;σ Gate&lt;/b&gt;&lt;br&gt;g = σ(W_g · c)&lt;br&gt;&lt;i&gt;[batch, dim]&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#deebf7;strokeColor=#5B9BD5;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="900" y="845" width="130" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- Gated Residual -->
+        <mxCell id="gca_residual" value="&lt;b&gt;Gated Residual&lt;/b&gt;&lt;br&gt;H&lt;sub&gt;out&lt;/sub&gt; = H&lt;sub&gt;ms&lt;/sub&gt; + g ⊙ c&lt;br&gt;&lt;i&gt;(broadcast over seq_len)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C6EFCE;strokeColor=#006100;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="620" y="920" width="360" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows within GCA -->
+        <mxCell id="a_gavg_cat" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.3;strokeColor=#5B9BD5;" edge="1" parent="1" source="gavg" target="gca_concat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_gmax_cat" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.7;strokeColor=#5B9BD5;" edge="1" parent="1" source="gmax" target="gca_concat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_cat_gate" style="rounded=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeColor=#5B9BD5;" edge="1" parent="1" source="gca_concat" target="gca_gate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a_gate_res" style="rounded=1;exitX=0.5;exitY=1;entryX=0.75;entryY=0;strokeColor=#006100;" edge="1" parent="1" source="gca_gate" target="gca_residual">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow from multi-scale to GCA -->
+        <mxCell id="a_ms_gca" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="multiscale" target="gca_container">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="hms_label" value="H&lt;sub&gt;ms&lt;/sub&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#333;fontStyle=3;" vertex="1" parent="1">
+          <mxGeometry x="660" y="775" width="50" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- OUTPUT -->
+        <!-- ============================================================ -->
+        <mxCell id="output_box" value="&lt;b&gt;Output: H&lt;sub&gt;sem&lt;/sub&gt;&lt;/b&gt;&lt;br&gt;Enhanced Semantic Features&lt;br&gt;[batch, seq_len, emb_dim]&lt;br&gt;&lt;i&gt;→ TIN / Cross-Attention Fusion&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="580" y="1000" width="440" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="a_gca_out" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="gca_residual" target="output_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Also output adjacency -->
+        <mxCell id="output_adj" value="&lt;b&gt;Output: Â&lt;/b&gt;&lt;br&gt;Learned Adjacency&lt;br&gt;[batch, seq_len, seq_len]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="180" y="1005" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="a_selfloop_adj" style="edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0;exitY=0.5;entryX=0.5;entryY=0;strokeWidth=1;strokeColor=#999;dashed=1;" edge="1" parent="1" source="selfloop" target="output_adj">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="280" y="488" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- COMPARISON PANEL: Original vs Enhanced -->
+        <!-- ============================================================ -->
+        <mxCell id="compare_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#FF8F00;strokeWidth=2;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="30" y="200" width="280" height="540" as="geometry" />
+        </mxCell>
+        <mxCell id="compare_title" value="&lt;b&gt;Original SemGCN vs Enhanced&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontColor=#E65100;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="208" width="260" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- Original SemGCN -->
+        <mxCell id="orig_title" value="&lt;b&gt;Original SemGCN&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#666;fontStyle=5;" vertex="1" parent="1">
+          <mxGeometry x="50" y="240" width="120" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="orig_1" value="• Standard Multi-Head&lt;br&gt;  Attention (no position)" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#888;" vertex="1" parent="1">
+          <mxGeometry x="50" y="265" width="160" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="orig_2" value="• 2-layer GCN with&lt;br&gt;  only final output" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#888;" vertex="1" parent="1">
+          <mxGeometry x="50" y="300" width="140" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="orig_3" value="• No global context&lt;br&gt;  aggregation" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#888;" vertex="1" parent="1">
+          <mxGeometry x="50" y="335" width="140" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="orig_4" value="• Direct GCN output&lt;br&gt;  (single scale)" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#888;" vertex="1" parent="1">
+          <mxGeometry x="50" y="370" width="140" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- Separator -->
+        <mxCell id="sep_line" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=10;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;strokeColor=#FF8F00;" vertex="1" parent="1">
+          <mxGeometry x="50" y="415" width="240" height="10" as="geometry" />
+        </mxCell>
+
+        <!-- Enhanced SemGCN -->
+        <mxCell id="enh_title" value="&lt;b&gt;Enhanced SemGCN ✦&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#2E7D32;fontStyle=5;" vertex="1" parent="1">
+          <mxGeometry x="50" y="430" width="150" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="enh_1" value="&lt;font color=&quot;#9673a6&quot;&gt;✦&lt;/font&gt; &lt;b&gt;Relative Position&lt;/b&gt;&lt;br&gt;  Encoding in MHA&lt;br&gt;  (M=128, learnable R_K, R_V)" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;" vertex="1" parent="1">
+          <mxGeometry x="50" y="458" width="200" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="enh_2" value="&lt;font color=&quot;#2D7600&quot;&gt;✦&lt;/font&gt; &lt;b&gt;Multi-Scale Feature&lt;/b&gt;&lt;br&gt;  Extraction across L layers&lt;br&gt;  (softmax-weighted fusion)" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;" vertex="1" parent="1">
+          <mxGeometry x="50" y="510" width="200" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="enh_3" value="&lt;font color=&quot;#1F4E79&quot;&gt;✦&lt;/font&gt; &lt;b&gt;Global Context&lt;/b&gt;&lt;br&gt;  Aggregation with gated&lt;br&gt;  avg+max pooling residual" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;" vertex="1" parent="1">
+          <mxGeometry x="50" y="562" width="200" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Color Legend -->
+        <mxCell id="legend_title" value="&lt;b&gt;Color Legend&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;fontStyle=5;" vertex="1" parent="1">
+          <mxGeometry x="50" y="625" width="90" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_yellow" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="50" y="650" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_yellow_t" value="Attention" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="75" y="645" width="65" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_purple" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="150" y="650" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_purple_t" value="Rel. Position" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="175" y="645" width="80" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_green" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="50" y="670" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_green_t" value="GCN Layers" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="75" y="665" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_blue" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#deebf7;strokeColor=#5B9BD5;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="150" y="670" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_blue_t" value="Global Context" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="175" y="665" width="85" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_pink" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="50" y="690" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_pink_t" value="Multi-Scale" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="75" y="685" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_ioblue" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="150" y="690" width="20" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_ioblue_t" value="Input / Output" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="175" y="685" width="80" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- MATHEMATICAL FORMULATION PANEL (Right Side) -->
+        <!-- ============================================================ -->
+        <mxCell id="math_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#7B1FA2;strokeWidth=2;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="1290" y="200" width="280" height="540" as="geometry" />
+        </mxCell>
+        <mxCell id="math_title" value="&lt;b&gt;Key Equations&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontColor=#4A148C;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1350" y="208" width="120" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- Relative Position Attention -->
+        <mxCell id="eq_rpa_title" value="&lt;b&gt;1. Relative Position Attention&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="240" width="190" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="eq_rpa" value="e&lt;sub&gt;ij&lt;/sub&gt; = (q&lt;sub&gt;i&lt;/sub&gt;k&lt;sub&gt;j&lt;/sub&gt;&lt;sup&gt;T&lt;/sup&gt; + q&lt;sub&gt;i&lt;/sub&gt;r&lt;sub&gt;ij&lt;/sub&gt;&lt;sup&gt;T&lt;/sup&gt;) / √d&lt;sub&gt;k&lt;/sub&gt;&lt;br&gt;&lt;br&gt;r&lt;sub&gt;ij&lt;/sub&gt; = R&lt;sub&gt;K&lt;/sub&gt;[clip(i−j, −M, M) + M]&lt;br&gt;&lt;br&gt;α&lt;sub&gt;ij&lt;/sub&gt; = softmax(e&lt;sub&gt;ij&lt;/sub&gt;)" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="262" width="250" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- GCN Propagation -->
+        <mxCell id="eq_gcn_title" value="&lt;b&gt;2. GCN Layer Propagation&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="345" width="170" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="eq_gcn" value="H&lt;sup&gt;(l)&lt;/sup&gt; = ReLU(Â · H&lt;sup&gt;(l−1)&lt;/sup&gt; · W&lt;sub&gt;l&lt;/sub&gt; / D̂)&lt;br&gt;&lt;br&gt;Â = A' + I  (with self-loops)&lt;br&gt;D̂ = Σ&lt;sub&gt;j&lt;/sub&gt; Â&lt;sub&gt;ij&lt;/sub&gt; + 1" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="367" width="255" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Multi-Scale -->
+        <mxCell id="eq_ms_title" value="&lt;b&gt;3. Multi-Scale Fusion&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="445" width="150" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="eq_ms" value="w&lt;sub&gt;l&lt;/sub&gt; = softmax(α&lt;sub&gt;l&lt;/sub&gt;)&lt;br&gt;&lt;br&gt;H&lt;sub&gt;ms&lt;/sub&gt; = W&lt;sub&gt;f&lt;/sub&gt; · Σ&lt;sub&gt;l&lt;/sub&gt;(w&lt;sub&gt;l&lt;/sub&gt; · H&lt;sup&gt;(l)&lt;/sup&gt;)&lt;br&gt;&lt;br&gt;α ∈ ℝ&lt;sup&gt;L&lt;/sup&gt; (learnable)" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="467" width="220" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- Global Context -->
+        <mxCell id="eq_gc_title" value="&lt;b&gt;4. Global Context Aggregation&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="1305" y="540" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="eq_gc" value="c = FC([AvgPool(H); MaxPool(H)])&lt;br&gt;&lt;br&gt;g = σ(W&lt;sub&gt;g&lt;/sub&gt; · c)&lt;br&gt;&lt;br&gt;H&lt;sub&gt;out&lt;/sub&gt; = H&lt;sub&gt;ms&lt;/sub&gt; + g ⊙ c" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#333;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="562" width="240" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- CONTEXT: Where this fits in the full DESS pipeline -->
+        <!-- ============================================================ -->
+        <mxCell id="context_box" value="&lt;b&gt;Context in Full DESS Pipeline&lt;/b&gt;&lt;br&gt;&lt;br&gt;DeBERTa Encoder → BiLSTM → &lt;font color=&quot;#E65100&quot;&gt;&lt;b&gt;[Enhanced SemGCN]&lt;/b&gt;&lt;/font&gt; + SynGCN → TIN/CrossAttn Fusion → Entity &amp;amp; Sentiment Classifiers" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#E65100;fontSize=11;arcSize=10;" vertex="1" parent="1">
+          <mxGeometry x="340" y="1100" width="920" height="60" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

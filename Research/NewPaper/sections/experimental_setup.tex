@@ -1,0 +1,68 @@
+% Section 4: Experimental Setup
+\section{Experimental Setup}
+\label{sec:experimental_setup}
+
+\subsection{Datasets}
+
+We test DESS on four benchmark datasets from ASTE-Data-V2~\citep{xu2020position}, which come from the SemEval shared tasks~\citep{pontiki2014semeval,pontiki2015semeval,pontiki2016semeval}: 14LAP (laptop reviews), 14RES, 15RES, and 16RES (restaurant reviews). Each one has train/dev/test splits with annotated (aspect, opinion, sentiment) triplets. Table~\ref{tab:datasets} shows the dataset statistics.
+
+\begin{table}[t]
+\centering
+\caption{Dataset statistics. Each cell shows the number of sentences with the number of triplets in parentheses.}
+\label{tab:datasets}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Dataset} & \textbf{Train} & \textbf{Dev} & \textbf{Test} \\
+\midrule
+14LAP & 906 (1,460) & 219 (346) & 328 (543) \\
+14RES & 1,266 (2,338) & 310 (557) & 494 (994) \\
+15RES & 754 (1,272) & 175 (287) & 325 (546) \\
+16RES & 857 (1,389) & 205 (312) & 338 (597) \\
+\bottomrule
+\end{tabular}
+
+\end{table}
+
+One thing worth noting is that all datasets lean heavily toward positive sentiment. For instance, the 14RES training set has 1,692 positive triplets but only 480 negative and 166 neutral ones. This kind of imbalance is pretty typical for customer review data and it makes sentiment classification harder, especially for the neutral class.s sentiment classification harder, especially for the neutral class.
+
+\subsection{Implementation Details}
+
+We built DESS using PyTorch 2.4.0, with HuggingFace Transformers 4.28.1 for the DeBERTa encoders and PyTorch Geometric 2.3.1 for the GCN layers. For input tokenization, we stick with the BERT-base-uncased tokenizer to stay consistent with the D2E2S baseline. We use AdamW~\citep{loshchilov2019decoupled} as the optimizer with weight decay of 0.01 and gradient clipping at max norm 1.0.
+
+We ran the V3-Large and V2-xxLarge experiments on NVIDIA A100 40\,GB GPUs, and the V3-Base experiments on NVIDIA P100 16\,GB GPUs. All experiments use a maximum sequence length of 128 tokens and a maximum span size of 8 tokens.s.
+
+\subsection{Hyperparameters}
+
+Table~\ref{tab:hyperparams} lists the hyperparameter settings for each DESS variant. As you would expect, the bigger models need lower learning rates and smaller batch sizes --- otherwise training becomes unstable or you run out of GPU memory. run out of GPU memory.
+
+\begin{table}[t]
+\centering
+\caption{Hyperparameter settings for DESS variants.}
+\label{tab:hyperparams}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Parameter} & \textbf{V3-Base} & \textbf{V3-Large} & \textbf{V2-xxLarge} \\
+\midrule
+Parameters & 86M & 304M & 1.5B \\
+Hidden Dim & 768 & 1,024 & 1,536 \\
+LSTM Hidden & 384 & 512 & 768 \\
+Learning Rate & $5 \times 10^{-5}$ & $5 \times 10^{-6}$ & $5 \times 10^{-6}$ \\
+Batch Size & 16 & 12 & 8 \\
+Warmup Ratio & 0.2 & 0.2 & 0.2 \\
+Dropout & 0.5 & 0.5 & 0.5 \\
+GCN Dropout & 0.2 & 0.2 & 0.2 \\
+Epochs & 120 & 120 & 120 \\
+Optimizer & AdamW & AdamW & AdamW \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation Protocol}
+
+We follow the standard evaluation practice in ASTE~\citep{xu2021learning,wu2020grid} --- exact-match evaluation. A predicted triplet counts as correct only when the aspect span, opinion span, and sentiment polarity all match the gold annotation exactly. We report Precision (P), Recall (R), and F1 score for triplet extraction on all four datasets.l four datasets.
+
+\subsection{Training Protocol}
+
+For every dataset, we train for the full 120 epochs without early stopping. After each epoch, we check performance on the development set and keep the checkpoint that gives the highest development Triplet F1. The test-set numbers we report come from this best checkpoint. We do not perform any gradient updates on the development or test data, so the integrity of our comparisons is preserved.rved.

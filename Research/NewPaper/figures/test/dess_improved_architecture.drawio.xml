@@ -1,0 +1,47 @@
+<mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+
+    <!-- TITLE -->
+    <mxCell id="title" value="DESS: Improved D2E2S Architecture for ASTE" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=18;fontStyle=1;fontColor=#1a1a2e;" vertex="1" parent="1">
+      <mxGeometry x="400" y="15" width="440" height="40" as="geometry"/>
+    </mxCell>
+
+    <!-- ==================== INPUT LAYER ==================== -->
+    <mxCell id="input_box" value="Input Sentence: &quot;The food was delicious but service was slow&quot;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontSize=11;fontStyle=1;arcSize=20;" vertex="1" parent="1">
+      <mxGeometry x="370" y="70" width="500" height="40" as="geometry"/>
+    </mxCell>
+
+    <!-- Arrow: Input to DeBERTa -->
+    <mxCell id="e_input_deberta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="input_box" target="deberta_container" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <!-- ==================== DeBERTa ENCODER (Container) ==================== -->
+    <mxCell id="deberta_container" value="DeBERTa Encoder" style="swimlane;startSize=28;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=1;arcSize=10;fontStyle=1;fontSize=12;swimlaneLine=1;" vertex="1" parent="1">
+      <mxGeometry x="340" y="140" width="560" height="100" as="geometry"/>
+    </mxCell>
+    <mxCell id="deberta_model" value="DeBERTa-v3-base&#xa;(768-dim)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="deberta_container">
+      <mxGeometry x="20" y="38" width="130" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="bilstm" value="BiLSTM&#xa;(384-dim x 2)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="deberta_container">
+      <mxGeometry x="180" y="38" width="130" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="self_attn" value="Self-Attention" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="deberta_container">
+      <mxGeometry x="340" y="38" width="130" height="50" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_deb_lstm" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="deberta_model" target="bilstm" parent="deberta_container">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e_lstm_attn" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="bilstm" target="self_attn" parent="deberta_container">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <!-- Label: h (DeBERTa output) -->
+    <mxCell id="label_h" value="h" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontStyle=2;fontSize=11;fontColor=#6c8ebf;" vertex="1" parent="1">
+      <mxGeometry x="610" y="245" width="30" height="30" as="geometry"/>
+    </mxCell>
+
+</root>
+</mxGraphModel>

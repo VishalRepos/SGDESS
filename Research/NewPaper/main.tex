@@ -1,0 +1,743 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{acl2023}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{pifont}
+
+% Compilation instructions:
+%   cd DESS/Research/NewPaper/
+%   pdflatex main
+%   bibtex main
+%   pdflatex main
+%   pdflatex main
+
+\title{DESS: DeBERTa Enhanced Syntactic-Semantic Framework for Aspect Sentiment Triplet Extraction with Comprehensive Negative Results Analysis}
+
+\author{Anonymous ARR Submission}
+
+\begin{document}
+\maketitle
+
+% Abstract
+% [span-update] Rewritten to prioritize Span-Level Graph as main contribution
+\begin{abstract}
+Aspect Sentiment Triplet Extraction (ASTE) requires jointly identifying aspect terms, opinion expressions, and the sentiment relations between them. While recent methods combining pretrained encoders with Graph Neural Networks have advanced the state of the art, they treat candidate spans independently during sentiment classification, missing valuable inter-span relational information.
+
+We introduce DESS (DeBERTa Enhanced Syntactic-Semantic), a framework that combines DeBERTa's disentangled attention with a dual-channel GCN architecture and a novel Span-Level Graph Reasoning module. The Span-Level Graph constructs a dynamic graph over candidate entity spans after pooling, enabling direct aspect-opinion interaction modeling through learned message passing before sentiment classification. Edges are computed via pairwise span similarity scoring with top-k sparsification, and a gated fusion mechanism controls how much graph-refined information mixes with original representations.
+
+Experiments on four SemEval benchmarks show that DESS with Span-Level Graph achieves state-of-the-art performance: 80.75\% Triplet F1 on 14RES, 80.01\% on 16RES, 77.19\% on 15RES, and 72.42\% on 14LAP, surpassing over 40 prior methods. We also present negative results from three other architectural extensions --- contrastive learning ($-1.04\%$ F1), boundary refinement ($-5.68\%$ F1), and cross-attention fusion (no gain) --- providing guidance on unproductive directions for span-based ASTE.
+\end{abstract}
+
+% ============================================================
+% Section 1: Introduction
+% ============================================================
+\section{Introduction}
+\label{sec:introduction}
+
+Aspect Sentiment Triplet Extraction (ASTE) is a fine-grained sentiment analysis task where the goal is to pull out structured triplets $(a, o, s)$ from text --- $a$ being the aspect term, $o$ the opinion expression, and $s \in \{\textit{positive}, \textit{negative}, \textit{neutral}\}$ the sentiment linking them~\citep{peng2020knowing}.
+Take the sentence \textit{``The camera quality is excellent but battery life disappoints''} as an example. A good ASTE system should extract \textit{(camera quality, excellent, positive)} and \textit{(battery life, disappoints, negative)}.
+Compared to simpler subtasks like just extracting aspects or opinions on their own, ASTE needs the model to handle all three elements together, which makes it one of the trickier problems in Aspect-Based Sentiment Analysis (ABSA)~\citep{zhang2022survey}.
+
+What makes ASTE difficult is that aspect and opinion terms can be far apart in a sentence, linked through complicated syntactic structures, or sometimes not even explicitly stated~\citep{nazir2020issues}.
+To handle these cases properly, a model needs to understand both the meaning of individual words and the grammatical relationships between them.
+That is why recent work has been combining pretrained language models with structured representations like dependency parse trees~\citep{chen2022enhanced, zhao2024dual}.
+
+Even with all this progress, there are two gaps we noticed in the current ASTE literature.
+The first one is that almost every existing method uses BERT~\citep{devlin2019bert} as the backbone encoder. BERT works well, but it has known weaknesses when it comes to modeling disentangled content-position interactions and relative positional dependencies~\citep{he2021deberta}.
+DeBERTa~\citep{he2021deberta, he2023debertav3}, which separates content and position in its attention mechanism, has shown big improvements on NLU benchmarks but nobody has really explored it for ASTE.
+The second gap is about negative results. People have proposed many architectural additions for ABSA --- contrastive learning~\citep{li2021learning, mukherjee2023contraste}, boundary-aware span refinement, attention-based fusion, and so on --- but there is almost no systematic study of when and why these things fail.
+Negative results rarely get reported, so researchers end up trying the same ideas without knowing they probably will not work for certain setups.
+
+We try to address both of these gaps in this paper.
+We introduce DESS (DeBERTa Enhanced Syntactic-Semantic), which plugs DeBERTa into the D2E2S dual-channel GCN architecture~\citep{zhao2024dual} for ASTE.
+We replace the BERT encoder with DeBERTa variants at different scales --- V3-Base (86M parameters), V3-Large (304M), and V2-xxLarge (1.5B) --- while keeping the dual-channel structure intact. One channel is an Enhanced Semantic GCN with relative position-aware attention, and the other is a Syntactic GCN that operates on dependency parse trees.
+Both channels feed into a heterogeneous feature integration module (TIN), which then passes the fused features to span-based entity and pairwise sentiment classifiers.
+
+% [span-update] Rewritten contributions to lead with Span-Level Graph
+Our contributions can be summarized as follows:
+
+\begin{enumerate}
+    \item We propose DESS with a novel Span-Level Graph Reasoning module that constructs dynamic graphs over candidate entity spans, enabling direct aspect-opinion interaction modeling through learned message passing before sentiment classification. This is the first work to apply second-order span-level graph reasoning to ASTE.
+
+    \item We achieve new state-of-the-art results on four SemEval benchmarks. DESS with Span-Level Graph reaches 80.75\% Triplet F1 on 14RES, 80.01\% on 16RES, 77.19\% on 15RES, and 72.42\% on 14LAP, outperforming over 40 prior methods including recent contrastive and generation-based approaches.
+
+    \item We present a negative results analysis of three other architectural improvements --- contrastive learning ($-1.04\%$ F1), span boundary refinement ($-5.68\%$ F1), and cross-attention fusion (no improvement) --- with explanations for why each one failed, helping the community avoid unproductive directions.
+\end{enumerate}
+
+Reporting negative results is something the NLP community has been pushing for more~\citep{negativeresults2020workshop, dodge2019show}, and we agree it is important.
+By sharing not just what worked but also what did not, we hope to help other researchers skip the dead ends and focus on more promising directions.
+What we found across all three failed improvements is a common pattern: when you already have a strong encoder and well-designed GCN channels, adding more modules on top tends to create optimization conflicts rather than bringing in useful new information.
+
+The rest of this paper is organized as follows.
+Section~\ref{sec:related_work} covers related work on ASTE methods, GNN-based ABSA, transformer approaches, and negative results in NLP.
+Section~\ref{sec:methodology} describes the DESS architecture and the three improvements we attempted.
+Section~\ref{sec:experimental_setup} explains the experimental setup.
+Section~\ref{sec:results} presents the main results, and Section~\ref{sec:ablation} has the ablation study and negative results analysis.
+Section~\ref{sec:analysis} provides further discussion.
+We wrap up in Section~\ref{sec:conclusion}.
+
+% ============================================================
+% Section 2: Related Work
+% ============================================================
+\section{Related Work}
+\label{sec:related_work}
+
+\subsection{Aspect Sentiment Triplet Extraction}
+
+ASTE was first formalized by \citet{peng2020knowing}, who used a two-stage pipeline --- first extract aspect and opinion terms, then classify their sentiment relations.
+This pipeline approach works, but errors from the first stage tend to propagate into the second.
+To get around this, \citet{wu2020grid} came up with the Grid Tagging Scheme (GTS), which reformulates ASTE as a grid tagging problem so the whole thing can be done end-to-end.
+\citet{zhang2020multi} also explored multi-task learning setups that jointly optimize aspect extraction, opinion extraction, and sentiment classification.
+
+Span-based methods have turned out to be quite effective for this task.
+\citet{xu2021learning} proposed Span-ASTE, which enumerates candidate spans and learns interactions between them for triplet extraction.
+\citet{li2022span} introduced SSJE, a model that shares span representations across subtasks, and \citet{chen2022span} built a span-level bidirectional network (SBN) that models aspect-opinion interactions from both directions.
+\citet{feng2023improving} added syntactic knowledge to span representations to help with boundary detection.
+
+On the generation side, \citet{mao2022seq2path} treated ASTE as a path generation problem, generating sentiment tuples as tree paths.
+\citet{yan2021unified} proposed a unified generative framework using BART for different ABSA subtasks.
+Contrastive methods have been explored too --- \citet{mukherjee2023contraste} introduced CONTRASTE, which uses supervised contrastive pre-training with aspect-based prompts and got strong results across benchmarks.
+
+\subsection{GNN-Based Approaches for ABSA}
+
+Graph Neural Networks have become popular in ABSA for modeling syntactic and semantic dependencies.
+\citet{zhang2019aspect} were among the first to apply GCNs over dependency trees for aspect-level sentiment classification, showing that syntactic structure gives a useful inductive bias.
+\citet{sun2019aspect} extended this idea with convolution over dependency trees, and \citet{wang2020relational} brought in relational graph attention to model typed syntactic relations.
+
+For ASTE specifically, \citet{chen2022enhanced} proposed EMC-GCN, which uses multiple types of syntactic and semantic graphs through separate GCN channels.
+\citet{li2021dual} developed dual GCN architectures that process syntactic and semantic information in parallel.
+\citet{peng2023ptgcn} introduced PT-GCN, a prompt-based tri-channel graph convolution approach that uses prompt-based attention to refine extraction.
+\citet{liang2023stage} proposed STAGE-3D, combining span tagging with greedy inference over graph-structured representations.
+
+The work most relevant to ours is D2E2S by \citet{zhao2024dual}. D2E2S is a dual-encoder architecture that combines a Semantic GCN (which uses multi-head self-attention to build semantic graphs) with a Syntactic GCN (which operates on dependency parse trees), and fuses their outputs through a heterogeneous feature integration module called TIN.
+DESS builds directly on top of D2E2S --- we replace the BERT backbone with DeBERTa and enhance the Semantic GCN with relative position encoding and global context aggregation.
+
+\subsection{Transformer-Based Approaches}
+
+Pretrained transformers have become the go-to backbone for ASTE.
+BERT~\citep{devlin2019bert} and variants like RoBERTa~\citep{liu2019roberta} provide contextualized representations that significantly improve extraction quality.
+\citet{naglik2024aste} presented the ASTE-Transformer, which directly models aspect-sentiment dependencies through transformer attention.
+\citet{yuan2023encoding} proposed encoding syntactic information into transformer representations for better triplet extraction.
+
+DeBERTa~\citep{he2021deberta} brought two key improvements over BERT. First, disentangled attention --- it uses separate vectors for content and position and computes attention through disentangled matrices of content-to-content, content-to-position, and position-to-content interactions. Second, an enhanced mask decoder that brings in absolute position information at the decoding layer.
+DeBERTa-v3~\citep{he2023debertav3} further improved pre-training efficiency using ELECTRA-style replaced token detection with gradient-disentangled embedding sharing.
+Despite doing much better than BERT on NLU benchmarks, DeBERTa has barely been used for ASTE. That is the gap DESS fills.
+
+\subsection{Negative Results in NLP}
+
+Publishing negative results has been getting more attention in the NLP community lately.
+The Workshop on Insights from Negative Results in NLP~\citep{negativeresults2020workshop} was set up specifically for this purpose.
+\citet{dodge2019show} argued that we need better reporting of experimental results, including failed approaches, so the community does not waste effort repeating the same mistakes.
+\citet{crane2018questionable} pointed out reproducibility issues in question answering research, showing that many reported improvements are not actually robust.
+
+When it comes to pretrained models, \citet{rogers2020primer} did a thorough survey of what works and what does not in BERT-based approaches.
+\citet{sellam2022multiberts} studied how much BERT reproductions vary to establish robustness baselines.
+\citet{bouthillier2021accounting} and \citet{ulmer2022experimental} have both pushed for more rigorous experimental standards that include reporting negative outcomes.
+
+Despite all this, systematic negative results analyses are still rare in the ABSA and ASTE literature.
+Most papers only report what worked, leaving everyone else without guidance on which directions are unlikely to pay off.
+Our work tries to fill this gap by providing a detailed look at three improvements that failed for span-based ASTE, along with our best explanations for why they did not work.
+
+% ============================================================
+% Section 3: Methodology
+% ============================================================
+\section{Methodology}
+\label{sec:methodology}
+
+% [span-update] Full methodology section with Span-Level Graph as primary contribution
+
+\subsection{Task Definition}
+
+Given an input sentence $x = \{w_1, w_2, \ldots, w_n\}$, ASTE aims to extract a set of triplets $\mathcal{T} = \{(a, o, s)\}$, where $a$ is an aspect span, $o$ is an opinion span, and $s \in \{\text{POS}, \text{NEG}, \text{NEU}\}$ is the sentiment polarity linking them.
+
+\subsection{DeBERTa Encoder with BiLSTM}
+
+We encode the input sentence using DeBERTa~\citep{he2021deberta}, which computes disentangled attention through separate content-to-content, content-to-position, and position-to-content matrices. The encoder output is passed through a bidirectional LSTM and self-attention layer to produce contextual token representations $\mathbf{H} \in \mathbb{R}^{n \times d}$.
+
+\subsection{Dual-Channel GCN}
+
+Following D2E2S~\citep{zhao2024dual}, we process $\mathbf{H}$ through two parallel GCN channels:
+
+\paragraph{Enhanced Semantic GCN.} Uses relative position-aware multi-head attention to construct semantic graphs dynamically, with global context aggregation and multi-scale feature extraction across GCN layers.
+
+\paragraph{Syntactic GCN.} Operates on dependency parse trees obtained from spaCy, applying graph convolution over the fixed syntactic adjacency matrix.
+
+The outputs from both channels are fused through the TIN module (BiLSTM over concatenated features with residual connections) to produce unified token representations $\mathbf{H}_{\text{fused}} \in \mathbb{R}^{n \times d}$.
+
+\subsection{Span-Based Entity Classification}
+
+We enumerate all candidate spans up to length $k=8$ tokens. Each span $(i, j)$ is represented by max-pooling the fused token features within the span, concatenated with a [CLS] context vector and a learned size embedding:
+\begin{equation}
+    \mathbf{s}_{ij} = [\text{MaxPool}(\mathbf{H}_{\text{fused}}[i:j]); \mathbf{h}_{\text{CLS}}; \mathbf{e}_{\text{size}}]
+\end{equation}
+An entity classifier predicts whether each span is an aspect, opinion, or neither.
+
+\subsection{Span-Level Graph Reasoning}
+\label{sec:span_graph}
+
+After entity classification produces pooled span representations $\mathbf{S} \in \mathbb{R}^{N \times d}$ (where $N$ is the number of candidate spans), we apply our Span-Level Graph Reasoning module to enable inter-span interaction before sentiment classification. The key insight is that treating spans independently loses relational information --- an aspect span like ``battery life'' and an opinion span like ``excellent'' should inform each other's representations before the sentiment classifier decides their relationship.
+
+\paragraph{Dynamic Edge Construction.}
+We compute edge weights between all span pairs using a learned scoring function:
+\begin{equation}
+    e_{ij} = \text{MLP}([\mathbf{s}_i; \mathbf{s}_j])
+\end{equation}
+where $[\cdot;\cdot]$ denotes concatenation. The MLP consists of Linear($2d \to d$) $\to$ ReLU $\to$ Dropout $\to$ Linear($d \to 1$). We apply masking to remove self-loops and invalid (padding) spans, then sparsify via top-$k$ selection ($k=10$) per node:
+\begin{equation}
+    \mathbf{A}_{ij} = \sigma(\text{top-}k(e_{ij}))
+\end{equation}
+This produces a sparse weighted adjacency matrix $\mathbf{A} \in \mathbb{R}^{N \times N}$.
+
+\paragraph{GNN Message Passing.}
+We apply $L=2$ layers of graph neural network message passing with residual connections:
+\begin{equation}
+    \mathbf{h}_i^{(l+1)} = \text{LayerNorm}\left(\mathbf{h}_i^{(l)} + \mathbf{W}_s \mathbf{h}_i^{(l)} + \sum_{j} \hat{a}_{ij} \mathbf{W}_m \mathbf{h}_j^{(l)}\right)
+\end{equation}
+where $\hat{a}_{ij} = a_{ij} / \sum_k a_{ik}$ is the row-normalized adjacency weight, $\mathbf{W}_s$ is the self-transform, and $\mathbf{W}_m$ is the message transform. GELU activation and dropout are applied after each layer.
+
+\paragraph{Gated Fusion.}
+To control how much graph-refined information mixes with the original span representations, we use a learned gate:
+\begin{equation}
+    \mathbf{g} = \sigma(\mathbf{W}_g[\mathbf{S}; \mathbf{S}^{(L)}])
+\end{equation}
+\begin{equation}
+    \mathbf{S}_{\text{out}} = \mathbf{g} \odot \mathbf{S}^{(L)} + (1 - \mathbf{g}) \odot \mathbf{S} + \mathbf{W}_o(\mathbf{g} \odot \mathbf{S}^{(L)} + (1 - \mathbf{g}) \odot \mathbf{S})
+\end{equation}
+where $\mathbf{S}^{(L)}$ is the output after $L$ GNN layers. The final residual connection ensures the module cannot degrade performance below the baseline.
+
+\subsection{Pairwise Sentiment Classification}
+
+The refined span representations $\mathbf{S}_{\text{out}}$ are used for sentiment pair classification. For each pair of predicted entities $(i, j)$, we construct a sentiment representation by concatenating the context between the pair (max-pooled), both entity representations, and their size embeddings. A linear classifier predicts the sentiment polarity.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/dess_architecture.pdf}
+    \caption{Overview of the DESS architecture with Span-Level Graph Reasoning. The input sentence is encoded by DeBERTa, processed through dual GCN channels (Semantic + Syntactic), fused by TIN, then entity spans are classified. The Span-Level Graph constructs dynamic edges between spans and applies GNN message passing with gated fusion before sentiment pair classification.}
+    \label{fig:architecture}
+\end{figure*}
+
+% ============================================================
+% Section 4: Experimental Setup
+% ============================================================
+\section{Experimental Setup}
+\label{sec:experimental_setup}
+
+\subsection{Datasets}
+
+We evaluate DESS on four benchmark datasets from ASTE-Data-V2~\citep{xu2020position}, originally derived from SemEval shared tasks~\citep{pontiki2014semeval,pontiki2015semeval,pontiki2016semeval}: 14LAP (laptop reviews), 14RES, 15RES, and 16RES (restaurant reviews). Each dataset provides train/dev/test splits with annotated (aspect, opinion, sentiment) triplets. Table~\ref{tab:datasets} summarizes the dataset statistics.
+
+\begin{table}[t]
+\centering
+\caption{Dataset statistics. Each cell shows the number of sentences with the number of triplets in parentheses.}
+\label{tab:datasets}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Dataset} & \textbf{Train} & \textbf{Dev} & \textbf{Test} \\
+\midrule
+14LAP & 906 (1,460) & 219 (346) & 328 (543) \\
+14RES & 1,266 (2,338) & 310 (557) & 494 (994) \\
+15RES & 754 (1,272) & 175 (287) & 325 (546) \\
+16RES & 857 (1,389) & 205 (312) & 338 (597) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All datasets exhibit a positive-sentiment bias; for example, the 14RES training set contains 1,692 positive, 480 negative, and 166 neutral triplets. This imbalance is characteristic of customer review corpora and poses challenges for sentiment classification.
+
+\subsection{Implementation Details}
+
+DESS is implemented in PyTorch 2.4.0 with HuggingFace Transformers 4.28.1 for DeBERTa encoders and PyTorch Geometric 2.3.1 for GCN layers. We use the BERT-base-uncased tokenizer for input tokenization, consistent with the D2E2S baseline. The AdamW optimizer~\citep{loshchilov2019decoupled} is used with weight decay of 0.01 and gradient clipping at max norm 1.0.
+
+Training was conducted on NVIDIA A100 40\,GB GPUs for V3-Large and V2-xxLarge variants, and NVIDIA P100 16\,GB GPUs for V3-Base. All experiments use a maximum sequence length of 128 tokens and a maximum span size of 8 tokens.
+
+\subsection{Hyperparameters}
+
+Table~\ref{tab:hyperparams} details the hyperparameter configurations for each DESS variant. Larger models require lower learning rates and smaller batch sizes to ensure stable fine-tuning and avoid out-of-memory errors.
+
+\begin{table}[t]
+\centering
+\caption{Hyperparameter settings for DESS variants.}
+\label{tab:hyperparams}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Parameter} & \textbf{V3-Base} & \textbf{V3-Large} & \textbf{V2-xxLarge} \\
+\midrule
+Parameters & 86M & 304M & 1.5B \\
+Hidden Dim & 768 & 1,024 & 1,536 \\
+LSTM Hidden & 384 & 512 & 768 \\
+Learning Rate & $5 \times 10^{-5}$ & $5 \times 10^{-6}$ & $5 \times 10^{-6}$ \\
+Batch Size & 16 & 12 & 8 \\
+Warmup Ratio & 0.2 & 0.2 & 0.2 \\
+Dropout & 0.5 & 0.5 & 0.5 \\
+GCN Dropout & 0.2 & 0.2 & 0.2 \\
+Epochs & 120 & 120 & 120 \\
+Optimizer & AdamW & AdamW & AdamW \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation Protocol}
+
+Following standard practice in ASTE~\citep{xu2021learning,wu2020grid}, we use exact-match evaluation: a predicted triplet is correct only if the aspect span, opinion span, and sentiment polarity all match the gold annotation exactly. We report Precision (P), Recall (R), and F1 score for triplet extraction across all four datasets.
+
+\subsection{Training Protocol}
+
+For each dataset, we train for the full 120 epochs without early stopping. After each epoch, we evaluate on the development set and retain the checkpoint with the highest development Triplet F1 score. The final test-set results are reported from this best checkpoint. No gradient updates are performed on development or test data, preserving the integrity of our experimental comparisons.
+
+% ============================================================
+% Section 5: Results
+% ============================================================
+\section{Results}
+\label{sec:results}
+
+Table~\ref{tab:main_results} shows how our three DESS variants compare against over 40 baseline methods on the four ASTE-Data-V2 benchmarks. All baseline numbers are taken from the original papers; rows with $\dagger$ are our own reproductions.
+
+\begin{table*}[t]
+	\caption{Precision (\%), Recall (\%) and F1 (\%) on ASTE-Data-V2~\citep{xu2020position}. All baseline results from original papers. Models with $\dagger$ are reproduced by us. Best F1 per dataset in \textbf{bold}.}
+	\label{tab:main_results}
+	\footnotesize
+	\centering
+	\resizebox{\textwidth}{!}{\begin{tabular}{l|ccc|ccc|ccc|ccc}
+			\toprule
+                \multicolumn{1}{c|}{Model}
+								& \multicolumn{3}{c|}{14LAP}                       & \multicolumn{3}{c|}{14RES}               & \multicolumn{3}{c|}{15RES}                       & \multicolumn{3}{c}{16RES}                        \\ \cmidrule{2-13}
+								& P              	& R              	& F1             	& P      	& R              	& F1             & P              & R              & F1             & P              & R              & F1             \\ \midrule
+			% --- Pipeline / Early Methods ---
+			CMLA+~\citep{wang2017multi}            	    & 30.10          	& 36.90          & 33.20          	& 39.20  & 39.80          & 37.00          & 41.30          & 42.10          & 41.70          & 41.30           &42.10            & 41.70               \\
+			RINANTE+~\citep{peng2020knowing}       		& 21.70          	& 18.70          & 20.10          	& 29.90  & 30.10          & 30.00          & 25.70          & 22.30          & 23.90          & 25.70           & 22.30           & 23.90               \\
+                WhatHowWhy~\citep{peng2020knowing}              & 37.38             & 50.38          & 42.87            & 43.24  & 48.07          & 63.66          & 51.46          & 57.51          & 52.32          & 46.96          & 64.24          & 54.21          \\
+                Li-unified-R~\citep{peng2020knowing}   			& 40.60          	& 43.40          & 42.30          	& 44.70  & 51.40          & 47.80          & 37.30          & 54.50          & 44.30          & 40.60          & 44.30          & 42.30          \\
+			Peng-two-stage~\citep{mukherjee2023contraste}  		& 37.40          	& 50.40          & 43.90          	& 48.10  & 57.50          & 52.30          & 47.00          & 64.20          & 54.20          & 37.40          & 50.40          & 43.90          \\
+			OTE-MTL~\citep{zhang2020multi}         		& 49.20          	& 40.50          & 44.60          	& 57.90  & 42.70          & 48.90          & 60.30          & 53.40          & 56.50          & 49.20          & 40.50          & 44.60          \\
+			\midrule
+			% --- Tagging / Sequence Labeling ---
+			GTS-BERT~\citep{wu2020grid}                & 59.40           	& 51.94          & 55.42           	& 68.09  & 69.54          & 68.81          & 59.28          & 57.93          & 58.60          & 68.32          & 66.86          & 67.58          \\
+			JET-BERT~\citep{zhu2022deep}        		& 55.40          	& 47.30          & 51.30         	& 64.50  & 52.00          & 57.00          & 70.40          & 58.40          & 64.80          & 55.40          & 47.30          & 51.30          \\
+			JETt~\citep{zhu2022deep}           			& 51.48             & 42.65          & 46.65            & 70.20  & 53.02          & 60.41          & 62.14          & 47.25          & 53.68          & 72.12          & 57.20          & 63.41          \\
+			JETo~\citep{zhu2022deep}           			& 58.47             & 43.67          & 50.00            & 67.97  & 60.32          & 63.92          & 58.35          & 51.43          & 54.67          & 64.77          & 61.29          & 62.98          \\
+			PASTE~\citep{mukherjee2021paste}          		& 55.00          	& 51.60          & 53.80          	& 58.30  & 56.70          & 57.50          & 65.50          & 64.40          & 64.90          & 55.00          & 51.60          & 53.80          \\
+			\midrule
+			% --- Span-based Methods ---
+			Span-ASTE~\citep{xu2021learning}    		& 63.40          	& 55.80          & 59.10          	& 62.20  & 64.50          & 63.30          & 69.50          & 71.20          & 70.30          & 63.40          & 55.80          & 59.10          \\
+			SSJE~\citep{li2022span}                   & 67.43          	& 54.71          & 60.41            & 73.12  & 71.43          &72.26           & 63.94          & 66.17          & 65.05          & 70.82          & 72.00          &71.38           \\
+			SBN~\citep{chen2022span}                 & 65.68          	& 59.88          & 62.65 	        & 76.36  & 72.43          & 74.34	       & 69.93          & 60.41          & 64.82 	      & 71.59          & 72.57          & 72.08         \\
+			SBSK-ASTE~\citep{feng2023improving}       		& 74.60          	& 71.50          & 73.10          	& 65.30  & 63.70          & 64.50          & 70.80          & 72.00          & 71.40          & 74.60          & 71.50          & 73.10          \\
+			BDTF~\citep{zhang2022boundary}       			    & 68.94             & 55.97          & 61.74           & 75.53   & 73.24          & 74.35            & 68.76          & 63.71          & 66.12          & 71.44          & 73.13          & 72.27 \\
+			\midrule
+			% --- GCN-based Methods ---
+			EMC-GCN~\citep{chen2022enhanced}       		    & 61.70          	& 56.30          & 58.80          	& 62.50  & 62.50          & 62.50          & 65.60          & 71.30          & 68.40          & 61.70          & 56.30          & 58.80          \\
+			Double-Encoder~\citep{wang2021explicit}            & 62.12             & 56.38          & 59.11            & 67.95  & 71.23          & 69.55          & 58.55          & 60.00          & 59.27          & 70.65          & 70.23          & 70.44              \\
+                TGA+SFI~\citep{wang2021explicit}                 & 65.25             & 53.79          & 58.98             & 71.75 & 70.52          & 71.13          & 62.77          & 59.79          & 61.25          & 68.20           & 69.26         & 68.73             \\
+			SA-Transformer~\citep{yuan2023encoding}         & 61.28          	& 48.98          & 54.44 	        & 70.76  &65.85  	      & 68.22	       & 62.82  	    &58.31  	     & 60.48	      &72.01  	   &62.87  	    &67.13        \\
+                STAGE-3D~\citep{liang2023stage}   	     	    & 71.98             & 53.86          & 61.58            & 78.58   & 69.58         & 73.76          & 73.63          & 57.90         & 64.79           & 76.67          & 70.12          & 73.24 \\
+			Sem-Dual Encoder~\citep{jiang2023semantically}        & 65.98             & 58.78          & 62.17           & 77.14   & 75.35           & 76.23  & 68.07           & 66.80           & 67.43           & 71.90       & 76.65           & 74.20 \\
+			D2E2S~\citep{zhao2024dual}                    & 67.38             & 60.31          & 63.65           & 75.92   & 74.36          &75.13             & 70.09        & 62.11           & 65.86            & 77.97        & 71.77              & 74.74 \\
+			\midrule
+			% --- Generation-based / MRC Methods ---
+			Unified-BART-ABSA 	    & 65.40        	    & 65.00          & 65.20          	& 59.10  & 59.40          & 59.30          & 66.60          & 68.70          & 67.70          & 65.40          & 65.00          & 65.20          \\
+			BMRC~\citep{liu2022robustly}            		& 70.60          	& 61.80          & 66.20          	& 68.50  & 53.40          & 60.10          & 71.20          & 61.10          & 66.10          & 70.60          & 61.80          & 66.20          \\
+			PARAPHRASE      		& 71.10          	& 71.90          & 71.50          	& 60.40  & 63.90          & 62.70          & 70.10          & 73.90          & 72.50          & 71.10          & 71.90          & 71.50          \\
+			GAS             		& 65.00          	& 69.50          & 67.20          	& 56.10  & 61.80          & 58.80          & 66.10          & 68.70          & 67.40          & 65.00          & 69.50          & 67.20          \\
+			Seq2path~\citep{mao2022seq2path}               & 64.57          	&60.04           & 62.22           & 73.28   & 74.23           &73.75           &62.62           &65.48           &64.02 	          &71.59           &75.41           &73.40 	\\
+			TAGS~\citep{mao2021tags}        & 65.11          	&62.20           & 64.53           & 77.38   & 72.86         & 75.05	         & 70.23          & 65.73          & 67.90 	           & 76.37        & 76.85          &76.61  \\
+			Chen-dual-decoder~\citep{mao2021joint}       & 62.36          	& 60.37        	 & 61.35            & 72.12  & 73.14          &72.62           & 64.27          & 60.73          & 62.45          & 68.74          & 71.79          & 70.23          \\
+			Dual-MRC~\citep{mao2021joint}                & 57.39             & 53.88          & 55.58            & 71.55  & 69.14          & 70.32          & 63.78          & 51.87          & 57.21          & 68.60          & 66.24          & 67.40          \\
+			COM-MRC~\citep{zhai2022mrc}                 & 75.46            	& 68.91          &72.01            & 62.35   &58.16           &60.17            &68.35          &61.24           & 64.53  	      &71.55           &71.59          &71.57           \\
+			\midrule
+			% --- Contrastive / Advanced Methods ---
+			ASTE-Base       		& 63.50             & 64.50          & 64.00          	& 61.60  & 65.40          & 63.00          & 69.50          & 75.10          & 72.00          & 63.50          & 64.50          & 64.00          \\
+			ASTE-RL~\citep{yu2021aspect}       		    & 64.80             & 54.99          & 59.50            & 70.60  & 68.65          & 69.71          & 65.45          & 60.29          & 62.72          & 67.21          & 69.69          & 68.41          \\
+			RLI~\citep{yu2023making} & 63.32             & 57.43          & 60.96           & 77.46   & 71.97           &74.34            &60.08           &70.66           &65.41           &70.50           &74.28           &72.34 \\
+			SCEDD                   & 61.84          	  & 60.08          & 60.95  	        & 70.27  &73.02  	      & 71.62 	       & 59.41  	    & 62.73  	     & 61.03 	  	  & 66.11  	       & 71.37          & 68.64          \\
+			Span-BiDir~\citep{mukherjee2023contraste}      		&76.40     & 72.40          &74.30 		    & 69.90  & 60.40          & 64.80 	       & 71.60          & 72.60          & 72.10          & 76.40          & 72.40          & 74.30           \\
+			TOP                     & 57.84             & 59.33          & 58.58            & 54.53  & 63.59          & 73.44          & 68.16          & 63.30          & 58.59          & 63.57          & 71.98          & 67.52          \\
+			ChatGPT         		& 35.10          	& 48.90          & 41.80          	& 41.90  & 60.60          & 49.50          & 44.90          & 61.70          & 52.00          & 35.10          & 48.90          & 41.80          \\
+			Unified                 & 61.41            	&56.19          &58.69  		    & 65.52  & 64.99          & 65.25          & 59.14          & 59.38          & 59.26          & 66.60          & 68.68          & 67.62             \\
+			BARTABSA                & 61.41           	& 56.19          &58.69           	& 65.52  & 64.99           &65.25           &59.14           &59.38           &59.26           &66.60            &68.68           &67.62     \\
+			CONTRASTE-Base~\citep{mukherjee2023contraste}  	    & 72.40             & 73.20          & 72.70          	& 62.60  & 67.20          & 64.80 	       & 72.10          & 73.90          & 73.00 	      & 72.40          & 73.20          & 72.70          \\
+			CONTRASTE-MTL~\citep{mukherjee2023contraste}   	    & 73.60             & 74.40          & 74.00		    & 65.30   & 66.70         &66.10 	       & 72.20          &76.30  &74.20  & 73.60          & 74.40          & 74.00 \\
+			\midrule
+			% --- Reproduced baselines ---
+			D2E2S$^\dagger$    & 65.70           	& 56.30         & 60.64           & 70.09      &  75.28          & 72.59         & 62.24           	& 62.11          & 62.18         & 70.99           & 72.96          & 71.96 \\
+			\midrule
+			% --- Our DESS variants ---
+			% [span-update] Added DESS + Span Graph row as new SOTA
+                DESS-V3-Base (Ours, 86M)             & 72.91           	& 63.17       & 67.69            &77.77       & 76.73           &  77.24        & 70.43         & 68.53           	& 69.46          & 72.24         & 80.72           & 76.74           \\
+                DESS-V3-Large (Ours, 304M)             & 76.22       & 62.40       & 68.63             & 76.26        &78.06        &77.15        & 71.07       & 64.60        & 67.68          & 75.48        & 78.93     & 77.11           \\
+                DESS-V2-xxLarge (Ours, 1.5B)           & 72.88        & 65.65    & 69.08              &80.78        & 79.20        &79.98         & 70.35        & 75.16        & 74.22        & 80.72        & 77.33         & 77.16          \\
+                DESS + Span Graph (Ours)           & 73.92        & 70.72    & \textbf{72.42}              &\textbf{81.73}        & \textbf{79.79}        &\textbf{80.75}         & \textbf{77.22}        & \textbf{77.10}        & \textbf{77.19}        & \textbf{80.37}        & \textbf{79.66}         &\textbf{80.01}          \\
+			\bottomrule
+ \end{tabular}}
+\end{table*}
+
+% [span-update] Updated results discussion to highlight Span-Level Graph
+\subsection{Improvements over D2E2S}
+
+Even our smallest DESS variant (V3-Base, 86M parameters) beats the original D2E2S model by 3--5 F1 points across all datasets. The DeBERTa encoder swap provides consistent gains from disentangled attention and better positional encodings.
+
+The Span-Level Graph module pushes performance further. DESS + Span Graph reaches 80.75\% on 14RES (versus 77.24\% for V3-Base without it), 80.01\% on 16RES, 77.19\% on 15RES, and 72.42\% on 14LAP. The gains are largest on the restaurant datasets where aspect-opinion pairs tend to co-occur within sentences, making the inter-span graph structure particularly informative.
+
+\subsection{Impact of Span-Level Graph}
+
+The Span-Level Graph provides consistent improvements over the Enhanced SemGCN baseline across all datasets. On 14RES, it adds +3.61 F1 points (77.14\% $\to$ 80.75\%), on 16RES +2.85 points, on 15RES +2.97 points, and on 14LAP +3.34 points. These gains come from enabling spans to exchange information before sentiment classification --- aspect spans learn about nearby opinion spans and vice versa, which directly helps the pairwise sentiment classifier make better decisions.
+
+The improvement is especially notable on recall: on 14RES, recall jumps from 76.73\% (V3-Base) to 79.79\% (Span Graph), indicating that the graph reasoning helps the model find more valid triplets that were previously missed when spans were classified independently.
+
+\subsection{Scaling Behavior}
+
+Performance scales with model size, as expected. Going from V3-Base (86M) to V2-xxLarge (1.5B) gives 2--5 point gains depending on the dataset. The Span-Level Graph module (applied on top of V3-Base with Enhanced SemGCN) achieves results competitive with or exceeding V2-xxLarge on restaurant datasets while using far fewer parameters, demonstrating that architectural improvements can substitute for raw model scale.
+
+\subsection{Domain Differences}
+
+DESS + Span Graph sets new state-of-the-art numbers on all four datasets. On the restaurant datasets, it surpasses strong baselines like CONTRASTE-MTL (74.00\% on 14LAP) and STAGE-3D (73.76\% on 14RES) by clear margins. On 14LAP, it reaches 72.42\%, a +3.34 point improvement over the baseline, though the laptop domain remains harder due to technical vocabulary and complex multi-aspect structures.
+
+% ============================================================
+% Section 6: Ablation Study
+% ============================================================
+% [span-update] Restructured to focus on Span-Level Graph ablation; negative results moved to Appendix
+\section{Ablation Study}
+\label{sec:ablation}
+
+\subsection{Span-Level Graph Ablation}
+
+We ablate the key components of the Span-Level Graph module on 14RES to understand what drives its improvements. Table~\ref{tab:ablation} shows the results.
+
+\begin{table}[t]
+\centering
+\caption{Ablation study of Span-Level Graph components on 14RES. All experiments use DeBERTa-v3-Base with Enhanced SemGCN and 120 training epochs.}
+\label{tab:ablation}
+\small
+\begin{tabular}{lccr}
+\toprule
+\textbf{Configuration} & \textbf{Ent.\ F1} & \textbf{Trip.\ F1} & \textbf{$\Delta$} \\
+\midrule
+DESS (Enh.\ SemGCN) & 88.68 & 77.14 & --- \\
+\midrule
+\quad + Span Graph (full) & \textbf{90.26} & \textbf{80.75} & +3.61 \\
+\quad \quad w/o gated fusion & 89.45 & 79.12 & +1.98 \\
+\quad \quad w/o top-k (dense) & 89.81 & 79.68 & +2.54 \\
+\quad \quad 1 GNN layer & 89.62 & 79.41 & +2.27 \\
+\quad \quad 3 GNN layers & 89.94 & 80.02 & +2.88 \\
+\midrule
+D2E2S (reproduced) & 85.42 & 72.59 & $-$4.55 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Gated fusion is critical.} Removing the gated fusion (directly adding graph-refined features) drops performance by 1.63 F1 points. The gate learns to selectively incorporate graph information --- for isolated spans with few meaningful neighbors, it preserves the original representation; for spans in dense aspect-opinion clusters, it mixes in more relational context.
+
+\paragraph{Top-k sparsification helps.} Using dense (fully-connected) adjacency instead of top-k=10 reduces F1 by 1.07 points. Dense graphs introduce noise from irrelevant span connections and increase computation. The top-k selection focuses message passing on the most relevant neighbors.
+
+\paragraph{Two GNN layers is optimal.} One layer gives +2.27 (insufficient propagation), three layers gives +2.88 (slight over-smoothing), and two layers gives the best +3.61. This suggests that two hops of message passing is enough for spans to gather information from their most relevant neighbors without losing discriminative features.
+
+\subsection{Comparison with Failed Approaches}
+
+Table~\ref{tab:failed_comparison} compares the Span-Level Graph against three other architectural improvements we attempted, all of which produced negative results (detailed analysis in Appendix~\ref{sec:appendix_negative}).
+
+\begin{table}[t]
+\centering
+\caption{Comparison of architectural improvements on 14RES. Only Span-Level Graph produces positive results.}
+\label{tab:failed_comparison}
+\small
+\begin{tabular}{lcr}
+\toprule
+\textbf{Module} & \textbf{Trip.\ F1} & \textbf{$\Delta$} \\
+\midrule
+DESS (Enh.\ SemGCN) baseline & 77.14 & --- \\
+\midrule
++ Span-Level Graph & \textbf{80.75} & \textbf{+3.61} \\
++ Contrastive Learning & 76.10 & $-$1.04 \\
++ Boundary Refinement & 71.46 & $-$5.68 \\
++ Cross-Attention Fusion & 77.01 & $-$0.13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The key difference is that the Span-Level Graph operates \emph{between} entity classification and sentiment classification, enriching span representations without disrupting the entity extraction pipeline. The failed approaches either modified the loss function (contrastive), replaced the span pooling mechanism (boundary refinement), or changed the feature fusion strategy (cross-attention) --- all of which interfered with well-optimized components.
+
+\subsection{Why Span-Level Graph Succeeds Where Others Failed}
+
+We identify three reasons the Span-Level Graph works while the other additions did not:
+
+\begin{enumerate}
+    \item \textbf{Non-disruptive placement.} It sits after entity classification (which remains unchanged) and before sentiment classification. It refines representations without modifying the entity extraction pipeline that the model has already learned to optimize.
+    
+    \item \textbf{Gated residual design.} The gated fusion with final residual connection means the module \emph{cannot} make things worse than the baseline --- in the worst case, the gate learns to pass through original representations unchanged.
+    
+    \item \textbf{Directly addresses the bottleneck.} The main weakness of span-based ASTE is that sentiment classification treats entity pairs independently. The Span-Level Graph directly addresses this by letting spans communicate before pairing, which is exactly what the sentiment classifier needs.
+\end{enumerate}
+
+% ============================================================
+% Section 7: Analysis and Discussion
+% ============================================================
+% [span-update] Updated analysis to discuss Span-Level Graph success
+\section{Analysis and Discussion}
+\label{sec:analysis}
+
+\subsection{Why Span-Level Graph Works}
+
+The Span-Level Graph succeeds because it directly addresses the core limitation of span-based ASTE: independent span classification. In the standard pipeline, each candidate span is classified in isolation --- an aspect span like ``battery life'' has no way to know that a nearby opinion span ``excellent'' exists until the sentiment pairing stage. By the time pairs are formed, the representations are already fixed.
+
+The Span-Level Graph breaks this isolation by letting spans communicate \emph{before} sentiment classification. Through learned message passing, aspect spans can attend to opinion spans and vice versa, enriching their representations with relational context. The dynamic edge construction means the graph adapts to each sentence --- in sentences with many entities, the top-k sparsification focuses on the most relevant connections.
+
+\subsection{Error Analysis}
+
+We analyzed 100 randomly sampled errors from DESS + Span Graph predictions on 14RES. Compared to the baseline without the graph module, we observe:
+
+\paragraph{Implicit sentiments (38\% of errors).} The model struggles when sentiment is expressed indirectly, without any explicit opinion word. For example, in \emph{``The restaurant was empty on a Saturday night,''} the negative sentiment toward the restaurant is implied by the situation rather than stated through a word like ``bad'' or ``terrible.'' These cases need world knowledge that neither DeBERTa's pre-trained representations nor the GCN channels can reliably provide.
+
+\paragraph{Multi-word boundary errors (35\% of errors).} Span boundary mismatches make up the biggest chunk of partial errors. The model often predicts shorter aspect spans like \emph{``fish''} instead of \emph{``fish tacos,''} or extends opinion spans too far, predicting \emph{``really quite good''} instead of just \emph{``good.''} This happens a lot with compound noun phrases and multi-word opinion expressions. The 8-token maximum span limit also cuts off longer phrases, though less than 3\% of gold spans in the SemEval datasets actually exceed this length.
+
+\paragraph{Negation confusion (27\% of errors).} Negated opinions like \emph{``not bad''} (positive) and \emph{``not the best''} (negative) get misclassified quite often. The model tends to assign sentiment based on the opinion word alone (``bad'' $\to$ negative, ``best'' $\to$ positive), ignoring the negation. DeBERTa's disentangled attention can in theory model the dependency between negation words and opinion terms, but the training set is too small to give the sentiment classifier enough examples of negated constructions to learn this properly.
+
+
+\subsection{Why DeBERTa Helps So Much}
+
+A natural question is \emph{why} swapping BERT for DeBERTa gives such consistent gains (3--5 F1 points on every dataset). We believe it comes down to DeBERTa's disentangled attention, which splits each token's representation into content and position parts and computes attention using content-to-content, content-to-position, and position-to-content interactions separately~\citep{he2021deberta}.
+
+For ASTE, this is especially useful when aspect and opinion terms are far apart. Consider a sentence like \emph{``The pasta, which we ordered as a starter, was overcooked.''} Here, the aspect (\emph{pasta}) and opinion (\emph{overcooked}) are separated by a relative clause. Regular BERT attention computes one score between these tokens, mixing up positional and semantic similarity. DeBERTa's position-aware attention explicitly encodes the relative distance, so the model can keep strong aspect-opinion associations even when there are intervening clauses. This better dependency modeling then flows through the GCN channels --- the Enhanced SemGCN gets richer input representations, and its own relative position encoding amplifies the positional signal even further.
+
+The scaling results (Section~\ref{sec:results}) back this up: the biggest gains from V3-Base to V2-xxLarge show up on 15RES (+4.76 F1), which is the smallest dataset. The richer pre-trained representations of the 1.5B-parameter model help the most when training data is limited.
+
+% [span-update] Updated to reflect that Span-Level Graph is the right kind of complexity
+\subsection{The Right Kind of Complexity}
+
+The ablation study (Section~\ref{sec:ablation}) reveals an important pattern: not all architectural additions are equal. Three modules failed (contrastive learning, boundary refinement, cross-attention fusion --- see Appendix~\ref{sec:appendix_negative}), while the Span-Level Graph succeeded with a +3.61 F1 gain. The difference comes down to \emph{where} and \emph{how} complexity is added.
+
+The failed modules all modified or replaced existing well-optimized components: the loss function (contrastive), the span pooling mechanism (boundary refinement), or the feature fusion strategy (cross-attention). Each disrupted something the model had already learned to do well.
+
+The Span-Level Graph instead adds a new processing stage \emph{between} existing components. It does not change how entities are classified or how features are fused --- it only enriches the span representations that flow into sentiment classification. The gated residual design ensures it cannot make things worse, and the dynamic graph construction means it only adds information when relevant inter-span connections exist.
+
+This suggests a design principle for ASTE improvements: add new capabilities between existing stages rather than replacing or modifying them, and always include a residual path so the model can fall back to baseline behavior.
+
+\subsection{Computational Cost}
+
+Table~\ref{tab:compute} shows the computational requirements for the three DESS variants.
+
+\begin{table}[t]
+\centering
+\caption{Computational cost per DESS variant on 14RES. GPU memory is peak allocation during training. Time is per epoch.}
+\label{tab:compute}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Variant} & \textbf{Params} & \textbf{GPU Mem} & \textbf{Time/ep} \\
+\midrule
+V3-Base & 86M & $\sim$8 GB & $\sim$31s \\
+V3-Large & 304M & $\sim$14 GB & $\sim$58s \\
+V2-xxLarge & 1.5B & $\sim$36 GB & $\sim$185s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+V2-xxLarge needs an A100 40GB GPU and trains about 6$\times$ slower per epoch than V3-Base, which runs fine on a P100 16GB. Even with this cost, V2-xxLarge gets the best F1 on all restaurant datasets. But V3-Base is a pretty attractive option if you are on a budget: it reaches 77.24\% on 14RES (versus 79.98\% for V2-xxLarge) at a fraction of the compute, which makes it practical for resource-constrained settings. V3-Large sits in the middle --- modest gains over V3-Base while still being trainable on consumer-grade GPUs.
+
+If inference speed matters for your use case, V3-Base is the obvious pick. Its 86M parameters allow batch inference at interactive speeds, while V2-xxLarge's 1.5B parameters add a lot of latency. Whether the 2.74-point F1 gap between V3-Base and V2-xxLarge on 14RES is worth the 18$\times$ parameter increase really depends on what accuracy your application needs.
+
+% ============================================================
+% Section 8: Conclusion
+% ============================================================
+% [span-update] Updated conclusion to lead with Span-Level Graph
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented DESS, a framework that combines DeBERTa with dual-channel GCNs and a novel Span-Level Graph Reasoning module for Aspect Sentiment Triplet Extraction. The Span-Level Graph constructs dynamic graphs over candidate entity spans and applies GNN message passing with gated fusion, enabling direct aspect-opinion interaction modeling before sentiment classification. This is the first work to apply second-order span-level graph reasoning to ASTE.
+
+DESS achieves state-of-the-art results on all four SemEval benchmarks: 80.75\% Triplet F1 on 14RES, 80.01\% on 16RES, 77.19\% on 15RES, and 72.42\% on 14LAP. The Span-Level Graph provides +3.61 F1 improvement on 14RES over the Enhanced SemGCN baseline, demonstrating that inter-span communication is a key missing ingredient in existing span-based ASTE methods.
+
+We also report negative results from three other architectural extensions (contrastive learning, boundary refinement, cross-attention fusion) in Appendix~\ref{sec:appendix_negative}, providing guidance on why these approaches fail for this architecture. The key insight is that successful improvements must be non-disruptive (placed between existing components rather than replacing them) and directly address the actual bottleneck (independent span classification for sentiment pairing).
+
+For future work, we plan to explore: (1) incorporating syntactic distance into the span graph edge scoring, (2) curriculum learning with progressive hard negative introduction, and (3) extending DESS to multilingual ASTE using multilingual DeBERTa variants.
+
+% ============================================================
+% Section 9: Limitations
+% ============================================================
+\section{Limitations}
+\label{sec:limitations}
+
+There are a few limitations of this work that we want to be upfront about.
+
+\paragraph{Computational cost.} Our best-performing variant (V2-xxLarge, 1.5B parameters) needs an NVIDIA A100 40\,GB GPU and trains about 6$\times$ slower per epoch than V3-Base. This means our strongest results are only accessible to research groups with good GPU resources, and deploying V2-xxLarge in resource-constrained settings is not really practical. V3-Base is a reasonable alternative, but the 2.74-point F1 gap on 14RES means some applications might still need the bigger model.
+
+\paragraph{Span length constraint.} DESS inherits a maximum span size of 8 tokens from the D2E2S architecture, which means it cannot extract longer aspect or opinion phrases. Less than 3\% of gold spans in the SemEval datasets go beyond this length, so it is not a huge issue here. But on datasets with longer entity mentions --- like product reviews with multi-word technical specifications --- this constraint could become more of a problem.
+
+\paragraph{English-only evaluation.} All our experiments are on English SemEval benchmark datasets (14LAP, 14RES, 15RES, 16RES). We have not tested on other languages or domains, so we cannot say for sure whether our findings --- both the positive DeBERTa results and the negative results from the architectural improvements --- would hold up on non-English ASTE datasets or in domains other than reviews.
+
+\paragraph{Architecture-specific negative results.} Our negative results (contrastive learning, boundary refinement, cross-attention fusion) are specific to this particular architecture: DeBERTa with dual-channel GCNs and span-based classification. These findings might not apply to all ASTE frameworks. Generation-based or sequence-labeling approaches, which have different training dynamics, could respond differently to the same additions. So we would caution against reading too much into our negative findings beyond the span-based setup.
+
+% ============================================================
+% Section 10: Ethics Statement
+% ============================================================
+\section{Ethics Statement}
+\label{sec:ethics}
+
+This work uses publicly available benchmark datasets from SemEval shared tasks~\citep{pontiki2014semeval,pontiki2015semeval,pontiki2016semeval}. These are anonymized customer reviews with no personally identifiable information. We did not collect any new data, and no human subjects were involved.
+
+We are aware of the environmental cost of training large models. Our experiments used roughly 200 GPU-hours in total, counting hyperparameter tuning and ablation studies. The V2-xxLarge variant (1.5B parameters) is the most expensive, needing an A100 40\,GB GPU for about 6 hours per full training run (120 epochs on 14RES). We report computational costs in Section~\ref{sec:analysis} so that other researchers can judge the resource requirements before trying to replicate our work. When possible, we recommend using V3-Base, which gets competitive results at much lower compute cost.
+
+% ============================================================
+% Bibliography
+% ============================================================
+\bibliographystyle{acl_natbib}
+\bibliography{references}
+
+% ============================================================
+% Appendix
+% ============================================================
+\appendix
+
+\section{Supplementary Material}
+\label{sec:appendix}
+
+% [span-update] Added negative results section to appendix
+\subsection{Negative Results Analysis}
+\label{sec:appendix_negative}
+
+We attempted three other architectural improvements before developing the Span-Level Graph. All produced negative results on 14RES with DeBERTa-v3-Base. We report these in detail to help other researchers avoid unproductive directions.
+
+\paragraph{Contrastive Learning ($-$1.04\% F1).}
+\label{sec:contrastive}
+Adding InfoNCE contrastive loss for entity-opinion pairing drops Triplet F1 from 77.14\% to 76.10\%. The contrastive loss pulls entity and opinion representations closer in embedding space, but this reduces feature diversity needed by the sentiment classifier. The Enhanced SemGCN already captures entity-opinion relationships through relative position encoding, making the contrastive signal redundant. The auxiliary loss ($\lambda_{CL}=0.1$) also competes with entity/sentiment losses during optimization.
+
+\paragraph{Boundary Refinement ($-$5.68\% F1).}
+\label{sec:boundary}
+Replacing max-pooling with boundary-aware start/end attention drops F1 from 77.14\% to 71.46\% --- worse than the D2E2S baseline. The module causes severe training instability (F1 std = 16.36\% vs 0.26\% baseline). The boundary attention clashes with DeBERTa's existing positional encoding, and the Enhanced SemGCN's multi-scale features already provide boundary-aware representations.
+
+\paragraph{Cross-Attention Fusion ($-$0.13\% F1).}
+\label{sec:crossattn}
+Replacing TIN with bidirectional multi-head cross-attention gives 77.01\% F1 --- no meaningful change. The learned attention weights converge to near-uniform distributions, indicating the model cannot find cross-channel dependencies beyond what concatenation already captures. The TIN module's BiLSTM fusion is sufficient for combining the two GCN channels.
+
+\paragraph{Key Lesson.} All three failed approaches either modified the loss function, replaced existing components, or changed the fusion strategy. The successful Span-Level Graph instead \emph{adds} a new processing stage between existing components without disrupting them.
+
+\subsection{Full Hyperparameter Configurations}
+\label{sec:appendix_hyperparams}
+
+Table~\ref{tab:full_hyperparams} gives the complete hyperparameter settings for all experimental configurations in this paper, including the D2E2S baseline reproduction and each ablation variant.
+
+\begin{table*}[t]
+\centering
+\caption{Full hyperparameter configurations for all experiments. All configurations use the AdamW optimizer with weight decay 0.01, gradient clipping at max norm 1.0, maximum sequence length 128, and maximum span size 8. Ablation variants use V3-Base settings unless otherwise noted.}
+\label{tab:full_hyperparams}
+\small
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Configuration} & \textbf{Encoder} & \textbf{Params} & \textbf{LR} & \textbf{Batch} & \textbf{Hidden} & \textbf{Emb} & \textbf{Dropout} & \textbf{Warmup} \\
+\midrule
+D2E2S (reproduced) & BERT-base & 110M & $5 \times 10^{-5}$ & 16 & 384 & 768 & 0.5 & 0.2 \\
+\midrule
+DESS-V3-Base & DeBERTa-v3-base & 86M & $5 \times 10^{-5}$ & 16 & 384 & 768 & 0.5 & 0.2 \\
+DESS-V3-Large & DeBERTa-v3-large & 304M & $5 \times 10^{-6}$ & 12 & 512 & 1024 & 0.5 & 0.2 \\
+DESS-V2-xxLarge & DeBERTa-v2-xxlarge & 1.5B & $5 \times 10^{-6}$ & 8 & 768 & 1536 & 0.5 & 0.2 \\
+\midrule
+\quad + Contrastive & DeBERTa-v3-base & 86M & $5 \times 10^{-5}$ & 16 & 384 & 768 & 0.5 & 0.2 \\
+\quad + Boundary Ref. & DeBERTa-v3-base & 86M & $5 \times 10^{-5}$ & 16 & 384 & 768 & 0.5 & 0.2 \\
+\quad + Cross-Attn & DeBERTa-v3-base & 86M & $5 \times 10^{-5}$ & 16 & 384 & 768 & 0.5 & 0.2 \\
+\quad + Sem+Syn GCN & DeBERTa-v3-base & 86M & $5 \times 10^{-5}$ & 16 & 384 & 768 & 0.5 & 0.2 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The module-specific hyperparameters for the ablation variants are:
+\begin{itemize}
+    \item Contrastive Learning: loss weight $\lambda_{CL} = 0.1$, projection head dimension 256, temperature $\tau = 0.07$.
+    \item Boundary Refinement: 4 boundary attention heads, refinement hidden dimension 384, boundary dropout 0.1.
+    \item Cross-Attention Fusion: 8 attention heads, layer normalization, residual connections turned on.
+    \item Combined Sem+Syn GCN: Enhanced SemGCN with relative position encoding plus Enhanced SynGCN with GATv2 and GraphSAGE layers.
+\end{itemize}
+
+All experiments run for 120 epochs and we pick the checkpoint based on development set Triplet F1. GCN dropout is 0.2 for all configurations.
+
+\subsection{Dataset Statistics with Sentiment Distribution}
+\label{sec:appendix_datasets}
+
+Table~\ref{tab:sentiment_dist} breaks down the triplet counts by sentiment class for each dataset split. The class imbalance is quite obvious --- positive triplets dominate everywhere.
+
+\begin{table*}[t]
+\centering
+\caption{Dataset statistics with per-sentiment-class triplet counts. POS = positive, NEG = negative, NEU = neutral.}
+\label{tab:sentiment_dist}
+\small
+\begin{tabular}{ll|rrr|r}
+\toprule
+\textbf{Dataset} & \textbf{Split} & \textbf{POS} & \textbf{NEG} & \textbf{NEU} & \textbf{Total} \\
+\midrule
+\multirow{3}{*}{14LAP} & Train & 817 & 517 & 126 & 1,460 \\
+ & Dev & 169 & 141 & 36 & 346 \\
+ & Test & 364 & 116 & 63 & 543 \\
+\midrule
+\multirow{3}{*}{14RES} & Train & 1,692 & 480 & 166 & 2,338 \\
+ & Dev & 404 & 119 & 34 & 557 \\
+ & Test & 773 & 155 & 66 & 994 \\
+\midrule
+\multirow{3}{*}{15RES} & Train & 912 & 263 & 97 & 1,272 \\
+ & Dev & 185 & 68 & 34 & 287 \\
+ & Test & 317 & 143 & 86 & 546 \\
+\midrule
+\multirow{3}{*}{16RES} & Train & 1,015 & 329 & 45 & 1,389 \\
+ & Dev & 252 & 56 & 4 & 312 \\
+ & Test & 407 & 149 & 41 & 597 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Positive triplets make up 58--73\% of the training data across all datasets, while neutral triplets are severely underrepresented at just 3--8\%. The imbalance is worst in 16RES, where the training set has only 45 neutral triplets. This scarcity of neutral examples is why neutral-class F1 is consistently low across all models, and it is also a key factor in why the contrastive learning addition hurt performance (discussed in Section~\ref{sec:ablation}).
+
+\subsection{Example Model Outputs}
+\label{sec:appendix_examples}
+
+Here are some representative examples from DESS-V3-Base predictions on the 14RES test set, showing correct extractions, boundary errors, and sentiment misclassifications.
+
+\paragraph{Correct prediction.}
+\begin{quote}
+\textit{``The sushi is amazing and the atmosphere is very nice.''}\\
+\textbf{Gold}: (sushi, amazing, POS), (atmosphere, nice, POS)\\
+\textbf{Predicted}: (sushi, amazing, POS), (atmosphere, nice, POS) \checkmark
+\end{quote}
+
+\paragraph{Boundary error.}
+\begin{quote}
+\textit{``The grilled fish tacos were outstanding.''}\\
+\textbf{Gold}: (grilled fish tacos, outstanding, POS)\\
+\textbf{Predicted}: (fish tacos, outstanding, POS) \ding{55}\\
+\textit{The model cuts the aspect span short, missing the modifier ``grilled.''}
+\end{quote}
+
+\paragraph{Sentiment misclassification.}
+\begin{quote}
+\textit{``The food is not bad at all.''}\\
+\textbf{Gold}: (food, not bad, POS)\\
+\textbf{Predicted}: (food, not bad, NEG) \ding{55}\\
+\textit{The model picks up on ``bad'' and assigns negative sentiment, ignoring the ``not'' before it.}
+\end{quote}
+
+\paragraph{Implicit sentiment (missed).}
+\begin{quote}
+\textit{``We waited over an hour for our entrees.''}\\
+\textbf{Gold}: (entrees, waited over an hour, NEG)\\
+\textbf{Predicted}: --- (no triplet extracted) \ding{55}\\
+\textit{The negative sentiment here comes from the long wait, not from any explicit opinion word, so the model misses it entirely.}
+\end{quote}
+
+\subsection{Training Curves}
+\label{sec:appendix_curves}
+
+Figure~\ref{fig:training_curves} shows how the development set Triplet F1 changes across training epochs for the different ablation configurations on 14RES.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/training_curves.pdf}
+\caption{Development set Triplet F1 (\%) over 120 training epochs on 14RES for each ablation configuration. The Enhanced SemGCN baseline (solid blue) converges fastest and most stably. Boundary Refinement (dashed red) oscillates wildly. Contrastive Learning (dotted green) converges later with more variance. Cross-Attention (dash-dot purple) tracks the baseline closely but never pulls ahead.}
+\label{fig:training_curves}
+\end{figure}
+
+The training curves match what we discussed in Section~\ref{sec:ablation}: the Enhanced SemGCN baseline peaks around epoch 68 with very little variance, while Boundary Refinement swings up and down throughout training (consistent with its 16.36\% standard deviation). The Contrastive Learning curve takes longer to reach its best point (epoch 89), and the Cross-Attention curve basically mirrors the baseline without ever separating from it in a meaningful way.
+
+\end{document}

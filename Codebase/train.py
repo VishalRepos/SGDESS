@@ -6,7 +6,7 @@ os.environ["CUDA_VISIBLE_DEVICES"] = "0"
 os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
 import torch
 import transformers
-from torch.optim import optimizer, AdamW
+from torch.optim import AdamW
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 from transformers import AutoTokenizer, AutoConfig
@@ -160,7 +160,7 @@ class D2E2S_Trainer(BaseTrainer):
         self,
         model: torch.nn.Module,
         compute_loss: D2E2SLoss,
-        optimizer: optimizer,
+        optimizer,
         dataset: Dataset,
         updates_epoch: int,
         epoch: int,
@@ -229,7 +229,7 @@ class D2E2S_Trainer(BaseTrainer):
 
     def _log_train(
         self,
-        optimizer: optimizer,
+        optimizer,
         loss: float,
         epoch: int,
         iteration: int,

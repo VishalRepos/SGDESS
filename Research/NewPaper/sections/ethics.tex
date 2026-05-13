@@ -1,0 +1,7 @@
+% Section 10: Ethics Statement
+\section{Ethics Statement}
+\label{sec:ethics}
+
+This work uses publicly available benchmark datasets from SemEval shared tasks~\citep{pontiki2014semeval,pontiki2015semeval,pontiki2016semeval}. These are anonymized customer reviews with no personally identifiable information. We did not collect any new data, and no human subjects were involved.
+
+We are aware of the environmental cost of training large models. Our experiments used roughly 200 GPU-hours in total, counting hyperparameter tuning and ablation studies. The V2-xxLarge variant (1.5B parameters) is the most expensive, needing an A100 40\,GB GPU for about 6 hours per full training run (120 epochs on 14RES). We report computational costs in Section~\ref{sec:analysis} so that other researchers can judge the resource requirements before trying to replicate our work. When possible, we recommend using V3-Base, which gets competitive results at much lower compute cost.

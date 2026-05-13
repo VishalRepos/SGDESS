@@ -1,0 +1,91 @@
+% Section 6: Ablation Study and Negative Results
+\section{Ablation Study and Negative Results}
+\label{sec:ablation}
+
+One of the main things we want to share in this paper is what did not work. We tried three architectural improvements that all seemed promising on paper, but none of them managed to beat the DESS baseline with Enhanced SemGCN. We think reporting these negative results in detail is just as useful as reporting the positive ones~\citep{rogers2020primer}.
+
+\subsection{Ablation Configurations}
+
+We tested six configurations on the 14RES dataset using DeBERTa-v3-Base, keeping all hyperparameters the same except for the module being tested. Table~\ref{tab:ablation} has the results.
+
+\begin{table}[t]
+\centering
+\caption{Ablation study on 14RES. Entity and Triplet F1 (\%) for each configuration. $\Delta$ is relative to the DESS (Enhanced SemGCN) baseline. All experiments use DeBERTa-v3-Base with 120 training epochs.}
+\label{tab:ablation}
+\small
+\begin{tabular}{lccr}
+\toprule
+\textbf{Configuration} & \textbf{Ent.\ F1} & \textbf{Trip.\ F1} & \textbf{$\Delta$} \\
+\midrule
+D2E2S (reproduced) & 85.42 & 72.59 & --- \\
+DESS (Enh.\ SemGCN) & 88.68 & 77.14 & --- \\
+\midrule
+\quad + Contrastive Learning & 88.19 & 76.10 & $-$1.04 \\
+\quad + Boundary Refinement & 85.53 & 71.46 & $-$5.68 \\
+\quad + Cross-Attn Fusion & 87.66 & 77.01 & $-$0.13 \\
+\quad + Combined Sem+Syn GCN & 87.66 & 76.99 & $-$0.15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The DESS baseline with Enhanced SemGCN gets 77.14\% Triplet F1, which is already a 4.55-point jump over the reproduced D2E2S model. None of the three improvements we tried could beat this. They all made things worse to some degree.
+
+
+\subsection{Contrastive Learning ($-$1.04\%)}
+
+Adding contrastive learning for entity-opinion pairing (Section~\ref{sec:contrastive}) drops Triplet F1 from 77.14\% to 76.10\%. Entity F1 also goes down a bit, from 88.68\% to 88.19\%, which tells us the contrastive objective is messing with span extraction too, not just sentiment classification.
+
+We think there are two main reasons for this. First, the contrastive loss pulls entity and opinion representations closer together in embedding space, but this actually reduces the feature diversity that the sentiment classifier needs to tell different polarities apart. The Enhanced SemGCN already does a good job of capturing entity-opinion relationships through relative position encoding and global context aggregation, so the contrastive signal ends up being redundant. Second, even with a small weight ($\lambda_{CL} = 0.1$), the contrastive loss competes with the entity and sentiment losses during training, pulling gradient signal toward a secondary objective that does not directly help with triplet extraction. When we looked at per-sentiment results, the damage is mostly in the neutral class (F1 drops from around 18\% to 15.56\%), which makes sense because the neutral class already has very few training examples and is most sensitive to interference from extra losses.
+
+\subsection{Boundary Refinement ($-$5.68\%)}
+
+Span Boundary Refinement (Section~\ref{sec:boundary}) is the one that hurt the most. It brings Triplet F1 down from 77.14\% to 71.46\% --- that is actually worse than the D2E2S baseline. Entity F1 drops by 3.15 points (88.68\% to 85.53\%), so the module is actively hurting span extraction rather than helping it.
+
+We see three reasons for this failure. First, the boundary attention mechanism adds extra parameters that make training unstable. The standard deviation of Triplet F1 across epochs is 16.36\% for this configuration versus just 0.26\% for the Enhanced SemGCN baseline, and the best epoch shifts from 68 all the way to 117 --- the model really struggles to converge. Second, the boundary-aware attention computes separate start and end representations that get fused through concatenation and a linear layer. This clashes with the existing span representation pipeline, which already encodes boundary information through DeBERTa's disentangled positional encoding. So instead of refining the span features, the redundant boundary signal just distorts them. Third, the refinement module works on span-level features after GCN processing, but the Enhanced SemGCN's multi-scale feature extraction already gives rich boundary-aware representations at different levels, so there is not much room left for further refinement.
+
+\subsection{Cross-Attention Fusion ($-$0.13\%)}
+
+Swapping the TIN concatenation module for multi-head cross-attention (Section~\ref{sec:crossattn}) gives 77.01\% Triplet F1, which is basically the same as the baseline within noise. This is the least harmful change, but it does not help either, despite making the model noticeably more complex.
+
+The idea behind cross-attention is that semantic features can query syntactic features and the other way around, which should allow dynamic feature weighting. But in practice, the learned attention weights end up converging to near-uniform distributions, meaning the model cannot find meaningful cross-channel dependencies beyond what simple concatenation already captures. The TIN module's BiLSTM fusion plus residual connections seems to be enough for combining the two GCN channels. The extra parameters from cross-attention (two sets of query-key-value projections plus layer normalization) just slow down training without actually improving the fused representation.
+
+\subsection{Combined SemGCN + SynGCN ($-$0.15\%)}
+
+Running both Enhanced SemGCN and Enhanced SynGCN together gives 76.99\% Triplet F1, slightly below the SemGCN-only baseline. The Enhanced SynGCN uses GATv2 and GraphSAGE layers for dependency-tree-based convolution, but the extra syntactic modeling does not add anything useful on top of the semantic channel.
+
+We think this is because of feature interference --- the semantic and syntactic GCN channels produce representations based on different graph structures (attention-based versus dependency-tree-based), and combining them through TIN fusion creates conflicting gradient signals. The model takes longer to converge (best epoch 101 versus 68) and gets lower Entity F1 (87.66\% versus 88.68\%), which suggests the optimizer has trouble balancing the two channels.
+
+\subsection{Training Dynamics}
+
+Table~\ref{tab:training_dynamics} compares how the different configurations converge during training.
+
+\begin{table}[t]
+\centering
+\caption{Training dynamics on 14RES. Best epoch, standard deviation of Triplet F1 across the final 30 epochs, and training time per epoch on a P100 16GB GPU.}
+\label{tab:training_dynamics}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Configuration} & \textbf{Best Ep.} & \textbf{Std (\%)} & \textbf{s/ep} \\
+\midrule
+D2E2S (reproduced) & 94 & 0.31 & 28 \\
+DESS (Enh.\ SemGCN) & 68 & 0.26 & 31 \\
+\quad + Contrastive & 89 & 0.42 & 33 \\
+\quad + Boundary Ref. & 117 & 16.36 & 32 \\
+\quad + Cross-Attn & 72 & 0.29 & 26 \\
+\quad + Sem+Syn GCN & 101 & 0.26 & 34 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Enhanced SemGCN baseline converges the fastest (epoch 68) and is the most stable (0.26\% std). Contrastive learning pushes convergence back by 21 epochs and makes things more variable, which fits with the competing-loss explanation. Boundary refinement shows wild instability (16.36\% std), confirming that the module really messes up training. Cross-attention converges at about the same speed as the baseline but without any performance gain. The combined SemGCN+SynGCN setup takes 33 extra epochs to converge, reflecting the harder optimization problem.
+
+\subsection{What We Take Away From This}
+
+These results teach us a few things that we think are useful for the ASTE community.
+
+First, upgrading the encoder matters more than adding architectural bells and whistles. Replacing BERT with DeBERTa gives a 4.55-point F1 gain, while three carefully designed modules collectively fail to add anything on top. This tells us that for span-based ASTE, the quality of the contextual representations is the real bottleneck, not how fancy the downstream modules are.
+
+Second, stacking modules is not reliably additive. Each of our improvements had a clear theoretical motivation and has been shown to work in other NLP tasks, but none of them transferred well to this architecture. The way modules interact --- especially how auxiliary losses interfere with existing representation learning --- is hard to predict ahead of time.
+
+Third, keeping things simple actually works in your favor. The best configuration uses just a single Enhanced SemGCN channel with standard TIN fusion, and it gets state-of-the-art results with fewer parameters and faster convergence than any of the multi-component variants. This is consistent with what others have observed in NLP --- simpler, well-tuned baselines often beat complex architectures~\citep{liu2022robustly}.

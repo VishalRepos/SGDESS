@@ -1,0 +1,8 @@
+% Abstract
+\begin{abstract}
+Aspect Sentiment Triplet Extraction (ASTE) requires jointly identifying aspect terms, opinion expressions, and the sentiment relations between them. The task is challenging because aspects and opinions often interact through complex syntactic and semantic structures. While recent methods combining BERT with Graph Neural Networks have advanced the state of the art, stronger pretrained encoders like DeBERTa remain largely unexplored for this task.
+
+We introduce DESS (DeBERTa Enhanced Syntactic-Semantic), a framework that replaces BERT with DeBERTa in a dual-channel GCN architecture. DeBERTa's disentangled attention mechanism, which separates content and positional information, proves particularly effective at capturing long-range dependencies between aspects and opinions. Our architecture combines an Enhanced Semantic GCN with relative position-aware multi-head attention and global context aggregation alongside a Syntactic GCN operating over dependency parse trees. A heterogeneous feature integration module (TIN) fuses the outputs from both channels.
+
+Experiments on four SemEval benchmarks show that DESS achieves state-of-the-art performance. The DeBERTa-v2-xxLarge variant reaches 79.98\% Triplet F1 on 14RES, surpassing over 40 prior methods. Beyond these positive results, we also present a systematic negative results analysis of three architectural extensions: contrastive learning for entity-opinion pairing ($-1.04\%$ F1), span boundary refinement ($-5.68\%$ F1), and cross-attention fusion (no improvement). We provide detailed explanations for why each addition failed, offering practical guidance to help other researchers avoid unproductive directions in span-based ASTE.
+\end{abstract}

@@ -1,0 +1,54 @@
+% Section 7: Analysis and Discussion
+\section{Analysis and Discussion}
+\label{sec:analysis}
+
+\subsection{Error Analysis}
+
+We went through 100 randomly sampled errors from the DESS-V3-Base predictions on 14RES to see what kinds of mistakes the model makes. The errors fall into three main categories.
+
+\paragraph{Implicit sentiments (38\% of errors).} The model struggles when sentiment is expressed indirectly, without any explicit opinion word. For example, in \emph{``The restaurant was empty on a Saturday night,''} the negative sentiment toward the restaurant is implied by the situation rather than stated through a word like ``bad'' or ``terrible.'' These cases need world knowledge that neither DeBERTa's pre-trained representations nor the GCN channels can reliably provide.
+
+\paragraph{Multi-word boundary errors (35\% of errors).} Span boundary mismatches make up the biggest chunk of partial errors. The model often predicts shorter aspect spans like \emph{``fish''} instead of \emph{``fish tacos,''} or extends opinion spans too far, predicting \emph{``really quite good''} instead of just \emph{``good.''} This happens a lot with compound noun phrases and multi-word opinion expressions. The 8-token maximum span limit also cuts off longer phrases, though less than 3\% of gold spans in the SemEval datasets actually exceed this length.
+
+\paragraph{Negation confusion (27\% of errors).} Negated opinions like \emph{``not bad''} (positive) and \emph{``not the best''} (negative) get misclassified quite often. The model tends to assign sentiment based on the opinion word alone (``bad'' $\to$ negative, ``best'' $\to$ positive), ignoring the negation. DeBERTa's disentangled attention can in theory model the dependency between negation words and opinion terms, but the training set is too small to give the sentiment classifier enough examples of negated constructions to learn this properly.
+
+
+\subsection{Why DeBERTa Helps So Much}
+
+A natural question is \emph{why} swapping BERT for DeBERTa gives such consistent gains (3--5 F1 points on every dataset). We believe it comes down to DeBERTa's disentangled attention, which splits each token's representation into content and position parts and computes attention using content-to-content, content-to-position, and position-to-content interactions separately~\citep{he2021deberta}.
+
+For ASTE, this is especially useful when aspect and opinion terms are far apart. Consider a sentence like \emph{``The pasta, which we ordered as a starter, was overcooked.''} Here, the aspect (\emph{pasta}) and opinion (\emph{overcooked}) are separated by a relative clause. Regular BERT attention computes one score between these tokens, mixing up positional and semantic similarity. DeBERTa's position-aware attention explicitly encodes the relative distance, so the model can keep strong aspect-opinion associations even when there are intervening clauses. This better dependency modeling then flows through the GCN channels --- the Enhanced SemGCN gets richer input representations, and its own relative position encoding amplifies the positional signal even further.
+
+The scaling results (Section~\ref{sec:results}) back this up: the biggest gains from V3-Base to V2-xxLarge show up on 15RES (+4.76 F1), which is the smallest dataset. The richer pre-trained representations of the 1.5B-parameter model help the most when training data is limited.
+
+\subsection{Simple Beats Complex}
+
+The ablation study (Section~\ref{sec:ablation}) shows something that surprised us a bit: the simplest DESS configuration --- Enhanced SemGCN with standard TIN fusion --- beats every multi-component variant we tried. This goes against the common assumption that stacking complementary modules should give additive improvements.
+
+We think there are two reasons for this. First, the Enhanced SemGCN already gives a strong inductive bias through relative position encoding, global context aggregation, and multi-scale feature extraction. These mechanisms together capture the semantic relationships that the extra modules (contrastive learning, boundary refinement, cross-attention) are trying to model, so they end up being redundant. Second, each extra module brings new parameters and loss terms that fight for gradient signal during optimization. On the relatively small SemEval datasets (1,264 training sentences for 14RES), the added model capacity leads to optimization problems rather than better generalization.
+
+This fits a broader pattern in NLP: well-tuned simple architectures often match or beat complex ones when training data is limited. For ASTE in particular, our results suggest that future work should focus on improving input representations (for example, through better pre-trained encoders or domain-adaptive pre-training) rather than piling on more architectural complexity in the downstream modules.
+
+\subsection{Computational Cost}
+
+Table~\ref{tab:compute} shows the computational requirements for the three DESS variants.
+
+\begin{table}[t]
+\centering
+\caption{Computational cost per DESS variant on 14RES. GPU memory is peak allocation during training. Time is per epoch.}
+\label{tab:compute}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Variant} & \textbf{Params} & \textbf{GPU Mem} & \textbf{Time/ep} \\
+\midrule
+V3-Base & 86M & $\sim$8 GB & $\sim$31s \\
+V3-Large & 304M & $\sim$14 GB & $\sim$58s \\
+V2-xxLarge & 1.5B & $\sim$36 GB & $\sim$185s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+V2-xxLarge needs an A100 40GB GPU and trains about 6$\times$ slower per epoch than V3-Base, which runs fine on a P100 16GB. Even with this cost, V2-xxLarge gets the best F1 on all restaurant datasets. But V3-Base is a pretty attractive option if you are on a budget: it reaches 77.24\% on 14RES (versus 79.98\% for V2-xxLarge) at a fraction of the compute, which makes it practical for resource-constrained settings. V3-Large sits in the middle --- modest gains over V3-Base while still being trainable on consumer-grade GPUs.
+
+If inference speed matters for your use case, V3-Base is the obvious pick. Its 86M parameters allow batch inference at interactive speeds, while V2-xxLarge's 1.5B parameters add a lot of latency. Whether the 2.74-point F1 gap between V3-Base and V2-xxLarge on 14RES is worth the 18$\times$ parameter increase really depends on what accuracy your application needs.

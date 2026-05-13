@@ -10,6 +10,7 @@ from models.TIN_GCN import TIN, FeatureStacking
 from models.Cross_Attention_Fusion import CrossAttentionFusion
 from models.Contrastive_Module import SimplifiedContrastiveLoss
 from models.Boundary_Refinement import SimplifiedBoundaryRefinement
+from models.Span_Graph import SpanLevelGraph
 import torch.nn.functional as F
 import numpy as np
 from sklearn.manifold import TSNE
@@ -112,6 +113,19 @@ class D2E2SModel(PreTrainedModel):
         )
         self.use_boundary_refinement = getattr(self.args, 'use_boundary_refinement', False)
         
+        # Span-level graph reasoning for inter-span interaction
+        self.use_span_graph = getattr(self.args, 'use_span_graph', False)
+        if self.use_span_graph:
+            span_graph_layers = getattr(self.args, 'span_graph_layers', 2)
+            span_graph_top_k = getattr(self.args, 'span_graph_top_k', 10)
+            self.span_graph = SpanLevelGraph(
+                hidden_dim=self._emb_dim,
+                num_gnn_layers=span_graph_layers,
+                dropout=self._prop_drop,
+                top_k_edges=span_graph_top_k
+            )
+            print(f"Using Span-Level Graph Reasoning with {span_graph_layers}-layer GNN (top-k={span_graph_top_k})")
+        
         self._cls_token = cls_token
         self._sentiment_types = sentiment_types
         self._entity_types = entity_types
@@ -150,12 +164,11 @@ class D2E2SModel(PreTrainedModel):
                 weight.new(self.layers * self.number, self.batch_size, self._hidden_dim)
                 .zero_()
                 .float()
-                .cuda(),
-                # self.hidden = 384
+                .to(weight.device),
                 weight.new(self.layers * self.number, self.batch_size, self._hidden_dim)
                 .zero_()
                 .float()
-                .cuda(),
+                .to(weight.device),
             )
         else:
             self.hidden = (
@@ -247,6 +260,12 @@ class D2E2SModel(PreTrainedModel):
             encodings, h, entity_masks, size_embeddings, self.args
         )
 
+        # Span-level graph reasoning: refine span representations via inter-span interactions
+        if self.use_span_graph:
+            entity_spans_pool = self.span_graph(
+                entity_spans_pool, entity_sample_masks
+            )
+
         # Contrastive learning for entity-opinion pairing
         contrastive_loss = torch.tensor(0.0, device=h.device)
         if self.use_contrastive and self.training:
@@ -323,6 +342,12 @@ class D2E2SModel(PreTrainedModel):
         entity_clf, entity_spans_pool = self._classify_entities(
             encodings, h, entity_masks, size_embeddings, self.args
         )
+
+        # Span-level graph reasoning: refine span representations via inter-span interactions
+        if self.use_span_graph:
+            entity_spans_pool = self.span_graph(
+                entity_spans_pool, entity_sample_masks
+            )
 
         # ignore entity candidates that do not constitute an actual entity for sentiments (based on classifier)
         ctx_size = context_masks.shape[-1]

@@ -1,0 +1,60 @@
+% Section 2: Related Work
+\section{Related Work}
+\label{sec:related_work}
+
+\subsection{Aspect Sentiment Triplet Extraction}
+
+ASTE was first formalized by \citet{peng2020knowing}, who used a two-stage pipeline --- first extract aspect and opinion terms, then classify their sentiment relations.
+This pipeline approach works, but errors from the first stage tend to propagate into the second.
+To get around this, \citet{wu2020grid} came up with the Grid Tagging Scheme (GTS), which reformulates ASTE as a grid tagging problem so the whole thing can be done end-to-end.
+\citet{zhang2020multi} also explored multi-task learning setups that jointly optimize aspect extraction, opinion extraction, and sentiment classification.
+
+Span-based methods have turned out to be quite effective for this task.
+\citet{xu2021learning} proposed Span-ASTE, which enumerates candidate spans and learns interactions between them for triplet extraction.
+\citet{li2022span} introduced SSJE, a model that shares span representations across subtasks, and \citet{chen2022span} built a span-level bidirectional network (SBN) that models aspect-opinion interactions from both directions.
+\citet{feng2023improving} added syntactic knowledge to span representations to help with boundary detection.
+
+On the generation side, \citet{mao2022seq2path} treated ASTE as a path generation problem, generating sentiment tuples as tree paths.
+\citet{yan2021unified} proposed a unified generative framework using BART for different ABSA subtasks.
+Contrastive methods have been explored too --- \citet{mukherjee2023contraste} introduced CONTRASTE, which uses supervised contrastive pre-training with aspect-based prompts and got strong results across benchmarks.
+
+
+\subsection{GNN-Based Approaches for ABSA}
+
+Graph Neural Networks have become popular in ABSA for modeling syntactic and semantic dependencies.
+\citet{zhang2019aspect} were among the first to apply GCNs over dependency trees for aspect-level sentiment classification, showing that syntactic structure gives a useful inductive bias.
+\citet{sun2019aspect} extended this idea with convolution over dependency trees, and \citet{wang2020relational} brought in relational graph attention to model typed syntactic relations.
+
+For ASTE specifically, \citet{chen2022enhanced} proposed EMC-GCN, which uses multiple types of syntactic and semantic graphs through separate GCN channels.
+\citet{li2021dual} developed dual GCN architectures that process syntactic and semantic information in parallel.
+\citet{peng2023ptgcn} introduced PT-GCN, a prompt-based tri-channel graph convolution approach that uses prompt-based attention to refine extraction.
+\citet{liang2023stage} proposed STAGE-3D, combining span tagging with greedy inference over graph-structured representations.
+
+The work most relevant to ours is D2E2S by \citet{zhao2024dual}. D2E2S is a dual-encoder architecture that combines a Semantic GCN (which uses multi-head self-attention to build semantic graphs) with a Syntactic GCN (which operates on dependency parse trees), and fuses their outputs through a heterogeneous feature integration module called TIN.
+DESS builds directly on top of D2E2S --- we replace the BERT backbone with DeBERTa and enhance the Semantic GCN with relative position encoding and global context aggregation.
+
+\subsection{Transformer-Based Approaches}
+
+Pretrained transformers have become the go-to backbone for ASTE.
+BERT~\citep{devlin2019bert} and variants like RoBERTa~\citep{liu2019roberta} provide contextualized representations that significantly improve extraction quality.
+\citet{naglik2024aste} presented the ASTE-Transformer, which directly models aspect-sentiment dependencies through transformer attention.
+\citet{yuan2023encoding} proposed encoding syntactic information into transformer representations for better triplet extraction.
+
+DeBERTa~\citep{he2021deberta} brought two key improvements over BERT. First, disentangled attention --- it uses separate vectors for content and position and computes attention through disentangled matrices of content-to-content, content-to-position, and position-to-content interactions. Second, an enhanced mask decoder that brings in absolute position information at the decoding layer.
+DeBERTa-v3~\citep{he2023debertav3} further improved pre-training efficiency using ELECTRA-style replaced token detection with gradient-disentangled embedding sharing.
+Despite doing much better than BERT on NLU benchmarks, DeBERTa has barely been used for ASTE. That is the gap DESS fills.
+
+\subsection{Negative Results in NLP}
+
+Publishing negative results has been getting more attention in the NLP community lately.
+The Workshop on Insights from Negative Results in NLP~\citep{negativeresults2020workshop} was set up specifically for this purpose.
+\citet{dodge2019show} argued that we need better reporting of experimental results, including failed approaches, so the community does not waste effort repeating the same mistakes.
+\citet{crane2018questionable} pointed out reproducibility issues in question answering research, showing that many reported improvements are not actually robust.
+
+When it comes to pretrained models, \citet{rogers2020primer} did a thorough survey of what works and what does not in BERT-based approaches.
+\citet{sellam2022multiberts} studied how much BERT reproductions vary to establish robustness baselines.
+\citet{bouthillier2021accounting} and \citet{ulmer2022experimental} have both pushed for more rigorous experimental standards that include reporting negative outcomes.
+
+Despite all this, systematic negative results analyses are still rare in the ABSA and ASTE literature.
+Most papers only report what worked, leaving everyone else without guidance on which directions are unlikely to pay off.
+Our work tries to fill this gap by providing a detailed look at three improvements that failed for span-based ASTE, along with our best explanations for why they did not work.

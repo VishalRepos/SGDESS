@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-05-10T00:00:00.000Z" agent="Kiro" version="24.0.0" type="device">
+  <diagram name="Span-Level Graph Architecture" id="SG_Arch">
+    <mxGraphModel dx="1800" dy="1600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ============================================================ -->
+        <!-- TITLE -->
+        <!-- ============================================================ -->
+        <mxCell id="title" value="&lt;b&gt;Span-Level Graph Reasoning Module Architecture&lt;/b&gt;&lt;br&gt;&lt;i&gt;Inter-span interaction modeling via dynamic graph construction and GNN message passing&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="250" y="20" width="1100" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- INPUT -->
+        <!-- ============================================================ -->
+        <mxCell id="input_box" value="&lt;b&gt;Input: Entity Span Pool&lt;/b&gt;&lt;br&gt;[batch, num_spans, hidden_dim]&lt;br&gt;&lt;i&gt;from _classify_entities() — Max-pooled span representations&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="520" y="90" width="560" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="input_mask" value="&lt;b&gt;Entity Sample Masks&lt;/b&gt;&lt;br&gt;[batch, num_spans]&lt;br&gt;&lt;i&gt;1 = valid span, 0 = padding&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="180" y="95" width="260" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow: Input to Edge Construction -->
+        <mxCell id="arrow_input_edge" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="input_box" target="edge_container">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- DYNAMIC EDGE CONSTRUCTION -->
+        <!-- ============================================================ -->
+        <mxCell id="edge_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;strokeWidth=2;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="210" width="920" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_title" value="&lt;b&gt;Dynamic Edge Construction — Pairwise Span Scoring&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=13;fontColor=#996185;" vertex="1" parent="1">
+          <mxGeometry x="530" y="215" width="540" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pair_concat" value="&lt;b&gt;Pairwise Concatenation&lt;/b&gt;&lt;br&gt;[span_i ; span_j]&lt;br&gt;&lt;i&gt;[B, N, N, 2D]&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="255" width="220" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="edge_mlp" value="&lt;b&gt;Edge Scorer MLP&lt;/b&gt;&lt;br&gt;Linear(2D→D) → ReLU → Dropout → Linear(D→1)&lt;br&gt;&lt;i&gt;Outputs edge logits [B, N, N]&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="330" width="320" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="mask_selfloop" value="&lt;b&gt;Mask + Self-Loop Removal&lt;/b&gt;&lt;br&gt;Invalid spans → −∞&lt;br&gt;Diagonal → 0" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="750" y="255" width="200" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="topk" value="&lt;b&gt;Top-K Sparsification&lt;/b&gt;&lt;br&gt;Keep top-k=10 edges per node&lt;br&gt;σ(scores) → sparse adjacency&lt;br&gt;&lt;i&gt;[B, N, N] weighted adj&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="750" y="330" width="250" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows within edge construction -->
+        <mxCell id="arrow_pair_mlp" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;strokeWidth=1.5;strokeColor=#996185;" edge="1" parent="1" source="pair_concat" target="edge_mlp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow_mlp_topk" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;strokeWidth=1.5;strokeColor=#996185;" edge="1" parent="1" source="edge_mlp" target="topk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow_mask_topk" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;strokeWidth=1;strokeColor=#999999;dashed=1;" edge="1" parent="1" source="mask_selfloop" target="topk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow: Edge Construction to GNN -->
+        <mxCell id="arrow_edge_gnn" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="edge_container" target="gnn_container">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- GNN MESSAGE PASSING -->
+        <!-- ============================================================ -->
+        <mxCell id="gnn_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="480" width="920" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="gnn_title" value="&lt;b&gt;GNN Message Passing — 2-Layer SpanGNNLayer with Residual&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=13;fontColor=#2D7600;" vertex="1" parent="1">
+          <mxGeometry x="530" y="485" width="540" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gnn_layer1" value="&lt;b&gt;SpanGNNLayer 1&lt;/b&gt;&lt;br&gt;h' = W_self·h + Σ(â_ij · W_msg·h_j)&lt;br&gt;GELU activation + Dropout" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="520" width="280" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="norm1" value="&lt;b&gt;LayerNorm&lt;/b&gt;&lt;br&gt;+ Residual" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="700" y="525" width="120" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gnn_layer2" value="&lt;b&gt;SpanGNNLayer 2&lt;/b&gt;&lt;br&gt;h' = W_self·h + Σ(â_ij · W_msg·h_j)&lt;br&gt;GELU activation + Dropout" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="610" width="280" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="norm2" value="&lt;b&gt;LayerNorm&lt;/b&gt;&lt;br&gt;+ Residual" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="700" y="615" width="120" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="adj_input" value="&lt;b&gt;Sparse Adj&lt;/b&gt;&lt;br&gt;[B, N, N]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="870" y="560" width="120" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows within GNN -->
+        <mxCell id="arrow_l1_norm1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;strokeWidth=1.5;strokeColor=#82b366;" edge="1" parent="1" source="gnn_layer1" target="norm1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow_norm1_l2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;strokeWidth=1.5;strokeColor=#82b366;" edge="1" parent="1" source="norm1" target="gnn_layer2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow_l2_norm2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;strokeWidth=1.5;strokeColor=#82b366;" edge="1" parent="1" source="gnn_layer2" target="norm2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow_adj_l1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;strokeWidth=1;strokeColor=#996185;dashed=1;" edge="1" parent="1" source="adj_input" target="gnn_layer1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow_adj_l2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;strokeWidth=1;strokeColor=#996185;dashed=1;" edge="1" parent="1" source="adj_input" target="gnn_layer2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow: GNN to Gated Fusion -->
+        <mxCell id="arrow_gnn_gate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="gnn_container" target="gate_container">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- GATED FUSION -->
+        <!-- ============================================================ -->
+        <mxCell id="gate_container" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;arcSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="790" width="920" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="gate_title" value="&lt;b&gt;Gated Fusion — Controlled Mixing of Original and Graph-Refined Representations&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=13;fontColor=#7D6608;" vertex="1" parent="1">
+          <mxGeometry x="450" y="795" width="700" height="25" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gate_concat" value="&lt;b&gt;Concatenate&lt;/b&gt;&lt;br&gt;[original ; graph_refined]&lt;br&gt;&lt;i&gt;[B, N, 2D]&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="830" width="220" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gate_sigmoid" value="&lt;b&gt;Gate&lt;/b&gt;&lt;br&gt;g = σ(Linear(2D→D))&lt;br&gt;&lt;i&gt;[B, N, D] ∈ (0,1)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="650" y="830" width="200" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="gate_mix" value="&lt;b&gt;Gated Mix&lt;/b&gt;&lt;br&gt;out = g · h_graph + (1−g) · h_orig&lt;br&gt;&lt;i&gt;[B, N, D]&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="900" y="830" width="250" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="output_proj" value="&lt;b&gt;Output Projection&lt;/b&gt;&lt;br&gt;Linear(D→D) + Dropout&lt;br&gt;+ Final Residual Connection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="550" y="910" width="280" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Arrows within gated fusion -->
+        <mxCell id="arrow_concat_sig" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;strokeWidth=1.5;strokeColor=#d6b656;" edge="1" parent="1" source="gate_concat" target="gate_sigmoid">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow_sig_mix" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;strokeWidth=1.5;strokeColor=#d6b656;" edge="1" parent="1" source="gate_sigmoid" target="gate_mix">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow_mix_proj" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;strokeWidth=1.5;strokeColor=#d6b656;" edge="1" parent="1" source="gate_mix" target="output_proj">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Arrow: Gated Fusion to Output -->
+        <mxCell id="arrow_proj_output" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeWidth=2;strokeColor=#333333;" edge="1" parent="1" source="output_proj" target="output_box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- OUTPUT -->
+        <!-- ============================================================ -->
+        <mxCell id="output_box" value="&lt;b&gt;Output: Refined Entity Span Pool&lt;/b&gt;&lt;br&gt;[batch, num_spans, hidden_dim]&lt;br&gt;&lt;i&gt;→ Sentiment Pair Classification (entity_pairs + senti_classifier)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;arcSize=20;" vertex="1" parent="1">
+          <mxGeometry x="480" y="1010" width="640" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- COMPARISON PANEL (Left Side) -->
+        <!-- ============================================================ -->
+        <mxCell id="comparison_box" value="&lt;b&gt;Without Span Graph (Original)&lt;/b&gt;&lt;br&gt;• Spans classified independently&lt;br&gt;• No inter-span communication&lt;br&gt;• Sentiment pairs lack relational context&lt;br&gt;• Each span only sees its own tokens&lt;br&gt;&lt;br&gt;&lt;b&gt;With Span-Level Graph (Ours)&lt;/b&gt;&lt;br&gt;• Spans exchange information via GNN&lt;br&gt;• Dynamic edges based on similarity&lt;br&gt;• Aspect-opinion interactions modeled directly&lt;br&gt;• Gated fusion preserves original signal&lt;br&gt;• Top-k sparsification for efficiency" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;align=left;spacingLeft=10;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="30" y="250" width="270" height="250" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- KEY EQUATIONS PANEL (Left Side) -->
+        <!-- ============================================================ -->
+        <mxCell id="equations_box" value="&lt;b&gt;Key Equations&lt;/b&gt;&lt;br&gt;&lt;br&gt;1. Edge Score:&lt;br&gt;&lt;i&gt;e_ij = MLP([h_i ; h_j])&lt;/i&gt;&lt;br&gt;&lt;br&gt;2. Sparse Adjacency:&lt;br&gt;&lt;i&gt;A_ij = σ(top-k(e_ij))&lt;/i&gt;&lt;br&gt;&lt;br&gt;3. Message Passing:&lt;br&gt;&lt;i&gt;h'_i = W_s·h_i + Σ_j(â_ij · W_m·h_j)&lt;/i&gt;&lt;br&gt;&lt;br&gt;4. Gated Fusion:&lt;br&gt;&lt;i&gt;g = σ(W_g·[h_orig ; h_graph])&lt;/i&gt;&lt;br&gt;&lt;i&gt;out = g·h_graph + (1−g)·h_orig&lt;/i&gt;&lt;br&gt;&lt;br&gt;5. Final Output:&lt;br&gt;&lt;i&gt;h_out = W_o·out + h_orig&lt;/i&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Motivation:&lt;/b&gt;&lt;br&gt;&lt;i&gt;Directly model aspect-opinion&lt;br&gt;interactions at span level before&lt;br&gt;sentiment classification.&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;align=left;spacingLeft=10;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="30" y="530" width="270" height="340" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- COLOR LEGEND -->
+        <!-- ============================================================ -->
+        <mxCell id="legend_box" value="&lt;b&gt;Color Legend&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="30" y="900" width="110" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_blue" value="I/O (Span Representations)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="30" y="930" width="180" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_purple" value="Edge Construction" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="30" y="960" width="180" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_green" value="GNN Message Passing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="30" y="990" width="180" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_yellow" value="Gated Fusion + Output" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="30" y="1020" width="180" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_grey" value="Masks / Auxiliary" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="30" y="1050" width="180" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- PIPELINE CONTEXT BAR -->
+        <!-- ============================================================ -->
+        <mxCell id="pipeline_bar" value="&lt;b&gt;Pipeline Context:&lt;/b&gt;  DeBERTa → BiLSTM → Attention → SemGCN + SynGCN → TIN Fusion → Entity Classification → &lt;font color=&quot;#996185&quot;&gt;&lt;b&gt;★ Span-Level Graph ★&lt;/b&gt;&lt;/font&gt; → Sentiment Pair Classification → Triplets" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8E8E8;strokeColor=#999999;fontSize=11;align=center;" vertex="1" parent="1">
+          <mxGeometry x="180" y="1120" width="1100" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- TENSOR SHAPE FLOW -->
+        <!-- ============================================================ -->
+        <mxCell id="tensor_flow" value="&lt;b&gt;Tensor Shape Flow:&lt;/b&gt;  [B,N,D] → [B,N,N,2D] → [B,N,N] → [B,N,D] → [B,N,D] → [B,N,2D] → [B,N,D] → [B,N,D]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8E8E8;strokeColor=#999999;fontSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="180" y="1170" width="1100" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- ============================================================ -->
+        <!-- PARAMETERS NOTE -->
+        <!-- ============================================================ -->
+        <mxCell id="params_note" value="&lt;b&gt;Parameters:&lt;/b&gt; ~5.3M trainable (6.18% overhead on DeBERTa-v3-base 86M)  |  &lt;b&gt;Hyperparams:&lt;/b&gt; layers=2, top_k=10, dropout=0.1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=10;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="350" y="1210" width="700" height="25" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

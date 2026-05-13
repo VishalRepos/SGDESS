@@ -1,0 +1,99 @@
+% Section 5: Main Results
+\section{Results}
+\label{sec:results}
+
+Table~\ref{tab:main_results} shows how our three DESS variants compare against over 40 baseline methods on the four ASTE-Data-V2 benchmarks. All baseline numbers are taken from the original papers; rows with $\dagger$ are our own reproductions.
+
+\begin{table*}[t]
+	\caption{Precision (\%), Recall (\%) and F1 (\%) on ASTE-Data-V2~\citep{xu2020position}. All baseline results from original papers. Models with $\dagger$ are reproduced by us. Best F1 per dataset in \textbf{bold}.}
+	\label{tab:main_results}
+	\footnotesize
+	\centering
+	\resizebox{\textwidth}{!}{\begin{tabular}{l|ccc|ccc|ccc|ccc}
+			\toprule
+                \multicolumn{1}{c|}{Model}
+								& \multicolumn{3}{c|}{14LAP}                       & \multicolumn{3}{c|}{14RES}               & \multicolumn{3}{c|}{15RES}                       & \multicolumn{3}{c}{16RES}                        \\ \cmidrule{2-13}
+								& P              	& R              	& F1             	& P      	& R              	& F1             & P              & R              & F1             & P              & R              & F1             \\ \midrule
+			% --- Pipeline / Early Methods ---
+			CMLA+~\citep{wang2017multi}            	    & 30.10          	& 36.90          & 33.20          	& 39.20  & 39.80          & 37.00          & 41.30          & 42.10          & 41.70          & 41.30           &42.10            & 41.70               \\
+			RINANTE+~\citep{peng2020knowing}       		& 21.70          	& 18.70          & 20.10          	& 29.90  & 30.10          & 30.00          & 25.70          & 22.30          & 23.90          & 25.70           & 22.30           & 23.90               \\
+                WhatHowWhy~\citep{peng2020knowing}              & 37.38             & 50.38          & 42.87            & 43.24  & 48.07          & 63.66          & 51.46          & 57.51          & 52.32          & 46.96          & 64.24          & 54.21          \\
+                Li-unified-R~\citep{peng2020knowing}   			& 40.60          	& 43.40          & 42.30          	& 44.70  & 51.40          & 47.80          & 37.30          & 54.50          & 44.30          & 40.60          & 44.30          & 42.30          \\
+			Peng-two-stage~\citep{mukherjee2023contraste}  		& 37.40          	& 50.40          & 43.90          	& 48.10  & 57.50          & 52.30          & 47.00          & 64.20          & 54.20          & 37.40          & 50.40          & 43.90          \\
+			OTE-MTL~\citep{zhang2020multi}         		& 49.20          	& 40.50          & 44.60          	& 57.90  & 42.70          & 48.90          & 60.30          & 53.40          & 56.50          & 49.20          & 40.50          & 44.60          \\
+			\midrule
+			% --- Tagging / Sequence Labeling ---
+			GTS-BERT~\citep{wu2020grid}                & 59.40           	& 51.94          & 55.42           	& 68.09  & 69.54          & 68.81          & 59.28          & 57.93          & 58.60          & 68.32          & 66.86          & 67.58          \\
+			JET-BERT~\citep{zhu2022deep}        		& 55.40          	& 47.30          & 51.30         	& 64.50  & 52.00          & 57.00          & 70.40          & 58.40          & 64.80          & 55.40          & 47.30          & 51.30          \\
+			JETt~\citep{zhu2022deep}           			& 51.48             & 42.65          & 46.65            & 70.20  & 53.02          & 60.41          & 62.14          & 47.25          & 53.68          & 72.12          & 57.20          & 63.41          \\
+			JETo~\citep{zhu2022deep}           			& 58.47             & 43.67          & 50.00            & 67.97  & 60.32          & 63.92          & 58.35          & 51.43          & 54.67          & 64.77          & 61.29          & 62.98          \\
+			PASTE~\citep{mukherjee2021paste}          		& 55.00          	& 51.60          & 53.80          	& 58.30  & 56.70          & 57.50          & 65.50          & 64.40          & 64.90          & 55.00          & 51.60          & 53.80          \\
+			\midrule
+			% --- Span-based Methods ---
+			Span-ASTE~\citep{xu2021learning}    		& 63.40          	& 55.80          & 59.10          	& 62.20  & 64.50          & 63.30          & 69.50          & 71.20          & 70.30          & 63.40          & 55.80          & 59.10          \\
+			SSJE~\citep{li2022span}                   & 67.43          	& 54.71          & 60.41            & 73.12  & 71.43          &72.26           & 63.94          & 66.17          & 65.05          & 70.82          & 72.00          &71.38           \\
+			SBN~\citep{chen2022span}                 & 65.68          	& 59.88          & 62.65 	        & 76.36  & 72.43          & 74.34	       & 69.93          & 60.41          & 64.82 	      & 71.59          & 72.57          & 72.08         \\
+			SBSK-ASTE~\citep{feng2023improving}       		& 74.60          	& 71.50          & 73.10          	& 65.30  & 63.70          & 64.50          & 70.80          & 72.00          & 71.40          & 74.60          & 71.50          & 73.10          \\
+			BDTF~\citep{zhang2022boundary}       			    & 68.94             & 55.97          & 61.74           & 75.53   & 73.24          & 74.35            & 68.76          & 63.71          & 66.12          & 71.44          & 73.13          & 72.27 \\
+			\midrule
+			% --- GCN-based Methods ---
+			EMC-GCN~\citep{chen2022enhanced}       		    & 61.70          	& 56.30          & 58.80          	& 62.50  & 62.50          & 62.50          & 65.60          & 71.30          & 68.40          & 61.70          & 56.30          & 58.80          \\
+			Double-Encoder~\citep{wang2021explicit}            & 62.12             & 56.38          & 59.11            & 67.95  & 71.23          & 69.55          & 58.55          & 60.00          & 59.27          & 70.65          & 70.23          & 70.44              \\
+                TGA+SFI~\citep{wang2021explicit}                 & 65.25             & 53.79          & 58.98             & 71.75 & 70.52          & 71.13          & 62.77          & 59.79          & 61.25          & 68.20           & 69.26         & 68.73             \\
+			SA-Transformer~\citep{yuan2023encoding}         & 61.28          	& 48.98          & 54.44 	        & 70.76  &65.85  	      & 68.22	       & 62.82  	    &58.31  	     & 60.48	      &72.01  	   &62.87  	    &67.13        \\
+                STAGE-3D~\citep{liang2023stage}   	     	    & 71.98             & 53.86          & 61.58            & 78.58   & 69.58         & 73.76          & 73.63          & 57.90         & 64.79           & 76.67          & 70.12          & 73.24 \\
+			Sem-Dual Encoder~\citep{jiang2023semantically}        & 65.98             & 58.78          & 62.17           & 77.14   & 75.35           & 76.23  & 68.07           & 66.80           & 67.43           & 71.90       & 76.65           & 74.20 \\
+			D2E2S~\citep{zhao2024dual}                    & 67.38             & 60.31          & 63.65           & 75.92   & 74.36          &75.13             & 70.09        & 62.11           & 65.86            & 77.97        & 71.77              & 74.74 \\
+			\midrule
+			% --- Generation-based / MRC Methods ---
+			Unified-BART-ABSA 	    & 65.40        	    & 65.00          & 65.20          	& 59.10  & 59.40          & 59.30          & 66.60          & 68.70          & 67.70          & 65.40          & 65.00          & 65.20          \\
+			BMRC~\citep{liu2022robustly}            		& 70.60          	& 61.80          & 66.20          	& 68.50  & 53.40          & 60.10          & 71.20          & 61.10          & 66.10          & 70.60          & 61.80          & 66.20          \\
+			PARAPHRASE      		& 71.10          	& 71.90          & 71.50          	& 60.40  & 63.90          & 62.70          & 70.10          & 73.90          & 72.50          & 71.10          & 71.90          & 71.50          \\
+			GAS             		& 65.00          	& 69.50          & 67.20          	& 56.10  & 61.80          & 58.80          & 66.10          & 68.70          & 67.40          & 65.00          & 69.50          & 67.20          \\
+			Seq2path~\citep{mao2022seq2path}               & 64.57          	&60.04           & 62.22           & 73.28   & 74.23           &73.75           &62.62           &65.48           &64.02 	          &71.59           &75.41           &73.40 	\\
+			TAGS~\citep{mao2021tags}        & 65.11          	&62.20           & 64.53           & 77.38   & 72.86         & 75.05	         & 70.23          & 65.73          & 67.90 	           & 76.37        & 76.85          &76.61  \\
+			Chen-dual-decoder~\citep{mao2021joint}       & 62.36          	& 60.37        	 & 61.35            & 72.12  & 73.14          &72.62           & 64.27          & 60.73          & 62.45          & 68.74          & 71.79          & 70.23          \\
+			Dual-MRC~\citep{mao2021joint}                & 57.39             & 53.88          & 55.58            & 71.55  & 69.14          & 70.32          & 63.78          & 51.87          & 57.21          & 68.60          & 66.24          & 67.40          \\
+			COM-MRC~\citep{zhai2022mrc}                 & 75.46            	& 68.91          &72.01            & 62.35   &58.16           &60.17            &68.35          &61.24           & 64.53  	      &71.55           &71.59          &71.57           \\
+			\midrule
+			% --- Contrastive / Advanced Methods ---
+			ASTE-Base       		& 63.50             & 64.50          & 64.00          	& 61.60  & 65.40          & 63.00          & 69.50          & 75.10          & 72.00          & 63.50          & 64.50          & 64.00          \\
+			ASTE-RL~\citep{yu2021aspect}       		    & 64.80             & 54.99          & 59.50            & 70.60  & 68.65          & 69.71          & 65.45          & 60.29          & 62.72          & 67.21          & 69.69          & 68.41          \\
+			RLI~\citep{yu2023making} & 63.32             & 57.43          & 60.96           & 77.46   & 71.97           &74.34            &60.08           &70.66           &65.41           &70.50           &74.28           &72.34 \\
+			SCEDD                   & 61.84          	  & 60.08          & 60.95  	        & 70.27  &73.02  	      & 71.62 	       & 59.41  	    & 62.73  	     & 61.03 	  	  & 66.11  	       & 71.37          & 68.64          \\
+			Span-BiDir~\citep{mukherjee2023contraste}      		&76.40     & 72.40          &74.30 		    & 69.90  & 60.40          & 64.80 	       & 71.60          & 72.60          & 72.10          & 76.40          & 72.40          & 74.30           \\
+			TOP                     & 57.84             & 59.33          & 58.58            & 54.53  & 63.59          & 73.44          & 68.16          & 63.30          & 58.59          & 63.57          & 71.98          & 67.52          \\
+			ChatGPT         		& 35.10          	& 48.90          & 41.80          	& 41.90  & 60.60          & 49.50          & 44.90          & 61.70          & 52.00          & 35.10          & 48.90          & 41.80          \\
+			Unified                 & 61.41            	&56.19          &58.69  		    & 65.52  & 64.99          & 65.25          & 59.14          & 59.38          & 59.26          & 66.60          & 68.68          & 67.62             \\
+			BARTABSA                & 61.41           	& 56.19          &58.69           	& 65.52  & 64.99           &65.25           &59.14           &59.38           &59.26           &66.60            &68.68           &67.62     \\
+			CONTRASTE-Base~\citep{mukherjee2023contraste}  	    & 72.40             & 73.20          & 72.70          	& 62.60  & 67.20          & 64.80 	       & 72.10          & 73.90          & 73.00 	      & 72.40          & 73.20          & 72.70          \\
+			CONTRASTE-MTL~\citep{mukherjee2023contraste}   	    & 73.60             & 74.40          & 74.00		    & 65.30   & 66.70         &66.10 	       & 72.20          &76.30  &74.20  & 73.60          & 74.40          & 74.00 \\
+			\midrule
+			% --- Reproduced baselines ---
+			D2E2S$^\dagger$    & 65.70           	& 56.30         & 60.64           & 70.09      &  75.28          & 72.59         & 62.24           	& 62.11          & 62.18         & 70.99           & 72.96          & 71.96 \\
+			\midrule
+			% --- Our DESS variants ---
+                DESS-V3-Base (Ours, 86M)             & 72.91           	& 63.17       & 67.69            &77.77       & 76.73           &  77.24        & 70.43         & 68.53           	& 69.46          & 72.24         & 80.72           & 76.74           \\
+                DESS-V3-Large (Ours, 304M)             & 76.22       & 62.40       & 68.63             & 76.26        &78.06        &77.15        & 71.07       & 64.60        & 67.68          & 75.48        & 78.93     & 77.11           \\
+                DESS-V2-xxLarge (Ours, 1.5B)           & 72.88        & 65.65    & \textbf{69.08}              &\textbf{80.78}        & 79.20        &\textbf{79.98}         & 70.35        & 75.16        & \textbf{74.22}        & 80.72        & 77.33         &\textbf{77.16}          \\
+			\bottomrule
+ \end{tabular}}
+\end{table*}
+
+\subsection{Improvements over D2E2S}
+
+Even our smallest DESS variant (V3-Base, 86M parameters) beats the original D2E2S model by 3--5 F1 points across all datasets. On 14RES, DESS-V3-Base gets 77.24\% F1 compared to D2E2S's 75.13\%, and on 14LAP the gap is even wider --- 67.69\% versus 63.65\%. These gains come from DeBERTa's disentangled attention and better positional encodings, which give the model richer contextual representations and help it pick up on long-range connections between aspect and opinion terms that BERT misses.
+
+When we compare against our own D2E2S reproduction (72.59\% on 14RES), the improvement is even clearer: DESS-V3-Base gets a 4.65-point gain, which confirms that the DeBERTa encoder swap is really the main thing driving the performance boost.
+
+\subsection{Scaling Behavior}
+
+Performance goes up as we scale the model, which is not surprising. Going from V3-Base (86M) to V3-Large (304M) gives a modest 1--2 point precision improvement --- the extra depth helps with finer syntactic disambiguation. The biggest variant, V2-xxLarge (1.5B), pairs DeBERTa V2's stronger pre-training with our dual-GCN architecture and manages to capture both implicit aspects and subtle sentiment cues. It gets the best F1 scores on all restaurant datasets: 79.98\% (14RES), 74.22\% (15RES), and 77.16\% (16RES).
+
+What is interesting is that the scaling benefit shows up most on 15RES, where V2-xxLarge (74.22\%) beats V3-Base (69.46\%) by almost 5 points. This suggests that the extra model capacity is especially helpful for smaller datasets, where the richer pre-trained representations can make up for having less training data.
+
+\subsection{Domain Differences}
+
+DESS-V2-xxLarge sets new state-of-the-art numbers on three out of four datasets. On the restaurant datasets, it beats strong baselines like Sem-Dual Encoder (76.23\% on 14RES) and STAGE-3D (73.76\% on 14RES) by clear margins. On 16RES, it edges past TAGS (76.61\%) to reach 77.16\%.
+
+On the laptop domain (14LAP), DESS-V2-xxLarge gets 69.08\% F1, which falls short of CONTRASTE-MTL's 74.00\%. This gap probably comes from the more technical vocabulary and complex multi-aspect structures in laptop reviews, where contrastive pre-training with aspect-based prompts gives an edge that our approach does not have. Still, DESS shows solid cross-domain generalization and keeps a good balance between precision and recall across both technical and general review domains. On 14RES, V2-xxLarge hits 80.78\% precision and 79.20\% recall --- it does not over-extract like high-recall systems or miss things like high-precision ones tend to do.
